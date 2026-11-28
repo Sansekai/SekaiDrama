@@ -1,4 +1,3 @@
-
 import { type NextRequest } from "next/server";
 import { encryptedResponse, safeJson } from "@/lib/api-utils";
 
@@ -20,8 +19,45 @@ export async function GET(request: NextRequest) {
       return encryptedResponse({ error: "Failed to fetch detail data" }, response.status);
     }
 
-    const data = await safeJson<any>(response);
-    return encryptedResponse(data);
+    const json = await safeJson<any>(response);
+
+    // Normalize response to ensure both new (book_info + video_list) and legacy (video_data) shapes exist
+    if (json?.data) {
+      const bookInfo = json.data.book_info || {};
+      const videoData = json.data.video_data || {};
+      const videoList = json.data.video_list || videoData.video_list || [];
+
+      const seriesTitle = bookInfo.book_name || videoData.series_title || "";
+      const seriesCover = bookInfo.thumb_url || videoData.series_cover || "";
+      const seriesIntro = bookInfo.abstract || videoData.series_intro || "";
+      const episodeCnt = Number(bookInfo.episode_cnt ?? videoData.episode_cnt ?? videoList.length ?? 0);
+
+      // Populate video_data for legacy consumers
+      json.data.video_data = {
+        ...videoData,
+        series_id_str: String(bookInfo.book_id || videoData.series_id_str || bookId),
+        series_title: seriesTitle,
+        series_cover: seriesCover,
+        series_intro: seriesIntro,
+        episode_cnt: episodeCnt,
+        video_list: videoList,
+      };
+
+      // Populate book_info
+      json.data.book_info = {
+        ...bookInfo,
+        book_id: String(bookInfo.book_id || videoData.series_id_str || bookId),
+        book_name: seriesTitle,
+        thumb_url: seriesCover,
+        abstract: seriesIntro,
+        episode_cnt: episodeCnt,
+      };
+
+      // Ensure video_list is directly accessible
+      json.data.video_list = videoList;
+    }
+
+    return encryptedResponse(json);
   } catch (error) {
     console.error("Error fetching Melolo detail:", error);
     return encryptedResponse({ error: "Failed to fetch data" }, 500);

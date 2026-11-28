@@ -1,6 +1,6 @@
-
 import { type NextRequest } from "next/server";
 import { encryptedResponse, safeJson } from "@/lib/api-utils";
+import { extractMeloloBooks } from "../utils";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +20,19 @@ export async function GET(request: NextRequest) {
       return encryptedResponse({ error: "Failed to search" }, response.status);
     }
 
-    const data = await safeJson<any>(response);
-    return encryptedResponse(data);
+    const json = await safeJson<any>(response);
+
+    if (json?.data) {
+      const books = extractMeloloBooks(json.data);
+      json.data.books = books;
+      // Also provide search_data for backwards compatibility
+      json.data.search_data = [{ books }];
+    }
+
+    return encryptedResponse(json);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Melolo Search Error:", message);
     return encryptedResponse({ error: message }, 500);
   }
 }

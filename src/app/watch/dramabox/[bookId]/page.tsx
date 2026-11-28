@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { DramaDetailDirect, DramaDetailResponseLegacy } from "@/types/drama";
 import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
+import { SafeRouteTrigger } from "@/components/ProtectedElements";
 
 // Helper to check if response is new format
 function isDirectFormat(data: unknown): data is DramaDetailDirect {
@@ -268,13 +269,13 @@ export default function DramaBoxWatchPage() {
 
         <div className="relative z-10 flex items-center justify-between h-full px-4 max-w-7xl mx-auto pointer-events-auto">
           {/* Header content unchanged... */}
-          <Link
-            href={`/detail/dramabox/${bookId}`}
+          <SafeRouteTrigger
+            to={`/detail/dramabox/${bookId}`}
             className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10"
           >
             <ChevronLeft className="w-6 h-6" />
             <span className="text-primary font-bold hidden sm:inline shadow-black drop-shadow-md">SekaiDrama</span>
-          </Link>
+          </SafeRouteTrigger>
           
           <div className="text-center flex-1 px-4 min-w-0">
             <h1 className="text-white font-medium truncate text-sm sm:text-base drop-shadow-md">
@@ -326,6 +327,9 @@ export default function DramaBoxWatchPage() {
                 ref={videoRef}
                 src={videoUrl}
                 controls
+                controlsList="nodownload noremoteplayback"
+                disablePictureInPicture
+                onContextMenu={(e) => e.preventDefault()}
                 autoPlay
                 onEnded={handleVideoEnded}
                 className="w-full h-full object-contain max-h-[100dvh]"

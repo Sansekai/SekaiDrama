@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Hls from "hls.js";
 import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
+import { SafeRouteTrigger } from "@/components/ProtectedElements";
 
 export default function FlickReelsWatchPage() {
   const params = useParams<{ playletId: string }>();
@@ -87,10 +88,10 @@ export default function FlickReelsWatchPage() {
       <div className="absolute top-0 left-0 right-0 z-40 h-16 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/50 to-transparent" />
         <div className="relative z-10 flex items-center justify-between h-full px-4 max-w-7xl mx-auto pointer-events-auto">
-          <Link href={`/detail/flickreels/${playletId}`} className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10">
+          <SafeRouteTrigger to={`/detail/flickreels/${playletId}`} className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10">
             <ChevronLeft className="w-6 h-6" />
             <span className="text-primary font-bold hidden sm:inline shadow-black drop-shadow-md">SekaiDrama</span>
-          </Link>
+          </SafeRouteTrigger>
           <div className="text-center flex-1 px-4 min-w-0">
             <h1 className="text-white font-medium truncate text-sm sm:text-base drop-shadow-md">{title}</h1>
             <p className="text-white/80 text-xs drop-shadow-md">Episode {currentEpisode}</p>
@@ -115,7 +116,7 @@ export default function FlickReelsWatchPage() {
               <button onClick={() => router.refresh()} className="px-4 py-2 bg-primary text-white rounded-lg text-sm">Coba Lagi</button>
             </div>
           )}
-          <video ref={videoRef} className="w-full h-full object-contain max-h-[100dvh]" controls playsInline autoPlay crossOrigin="anonymous" {...({ disableRemotePlayback: true, referrerPolicy: "no-referrer" } as any)} onEnded={handleVideoEnded} />
+          <video ref={videoRef} className="w-full h-full object-contain max-h-[100dvh]" controls controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} playsInline autoPlay crossOrigin="anonymous" {...({ disableRemotePlayback: true, referrerPolicy: "no-referrer" } as any)} onEnded={handleVideoEnded} />
         </div>
 
         <div className="absolute bottom-20 md:bottom-12 left-0 right-0 z-40 pointer-events-none flex justify-center pb-safe-area-bottom">

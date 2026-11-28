@@ -5,6 +5,7 @@ import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteFlickReelsSection } from "./InfiniteFlickReelsSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 export function FlickReelsHome() {
   const {
@@ -17,12 +18,12 @@ export function FlickReelsHome() {
   return (
     <div className="space-y-10 animate-fade-in pb-12">
       {/* Terbaru Section */}
-      <section>
+      <ProtectedSection>
         {errorLatest || (!loadingLatest && (!latestData?.data || latestData.data.length === 0)) ? (
           <>
-            <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+            <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
               Terbaru
-            </h2>
+            </ProtectedHeading>
             <UnifiedErrorDisplay
               title="Gagal Memuat Drama Terbaru"
               message="Tidak dapat mengambil data drama."
@@ -40,9 +41,9 @@ export function FlickReelsHome() {
           </>
         ) : (
           <>
-            <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+            <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
               Terbaru
-            </h2>
+            </ProtectedHeading>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
               {latestData!.data.map((drama, index) => (
                 <UnifiedMediaCard
@@ -57,7 +58,7 @@ export function FlickReelsHome() {
             </div>
           </>
         )}
-      </section>
+      </ProtectedSection>
 
       {/* Infinite Scroll Section */}
       <InfiniteFlickReelsSection title="Lainnya" />

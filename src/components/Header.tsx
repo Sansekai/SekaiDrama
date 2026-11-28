@@ -19,6 +19,12 @@ import { usePlatform } from "@/hooks/usePlatform";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePathname } from "next/navigation";
 import { optimizeThumb } from "@/lib/image-utils";
+import {
+  SafeRouteTrigger,
+  ProtectedCover,
+  ProtectedHeading,
+  DecoyShield,
+} from "./ProtectedElements";
 
 export function Header() {
   const pathname = usePathname();
@@ -100,8 +106,11 @@ export function Header() {
           : isNetShort
             ? netShortResults?.data
             : isMelolo
-              ? meloloResults?.data?.search_data?.flatMap((item: any) => item.books || [])
-                  .filter((book: any) => book.thumb_url && book.thumb_url !== "") || []
+              ? (
+                  meloloResults?.data?.books ||
+                  meloloResults?.data?.search_data?.flatMap((item: any) => item.books || []) ||
+                  []
+                ).filter((book: any) => book.thumb_url && book.thumb_url !== "")
               : isFreeReels
                 ? freeReelsResults
                 : isDramaNova
@@ -214,22 +223,19 @@ export function Header() {
                 {isDramaBox && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={drama.bookId}
-                        href={`/detail/dramabox/${drama.bookId}`}
+                        to={`/detail/dramabox/${drama.bookId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.cover)}
-                          alt={drama.bookName}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.bookName}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.bookName}</ProtectedHeading>
                           {drama.protagonist && (
                             <p className="text-sm text-muted-foreground mt-1 truncate">{drama.protagonist}</p>
                           )}
@@ -246,7 +252,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.bookName} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -255,22 +262,19 @@ export function Header() {
                 {isReelShort && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((book: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={book.book_id}
-                        href={`/detail/reelshort/${book.book_id}`}
+                        to={`/detail/reelshort/${book.book_id}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(book.book_pic)}
-                          alt={book.book_title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{book.book_title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{book.book_title}</ProtectedHeading>
                           <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                             {book.special_desc}
                           </p>
@@ -295,7 +299,8 @@ export function Header() {
                             </span>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={book.book_title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -304,22 +309,19 @@ export function Header() {
                 {isNetShort && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={drama.shortPlayId}
-                        href={`/detail/netshort/${drama.shortPlayId}`}
+                        to={`/detail/netshort/${drama.shortPlayId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.cover)}
-                          alt={drama.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.title}</ProtectedHeading>
                           {drama.description && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {drama.description}
@@ -340,7 +342,8 @@ export function Header() {
                             </span>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -349,22 +352,19 @@ export function Header() {
                 {isShortMax && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={`${drama.shortPlayId}-${index}`}
-                        href={`/detail/shortmax/${drama.shortPlayId}`}
+                        to={`/detail/shortmax/${drama.shortPlayId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.cover)}
-                          alt={drama.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.title}</ProtectedHeading>
                           {drama.genre && drama.genre.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 mt-2">
                               {drama.genre.slice(0, 3).map((tag: string, idx: number) => (
@@ -375,7 +375,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -384,21 +385,18 @@ export function Header() {
                 {isMelolo && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((book: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={book.book_id}
-                        href={`/detail/melolo/${book.book_id}`}
+                        to={`/detail/melolo/${book.book_id}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
                         <div className="w-16 h-24 bg-muted rounded-xl flex-shrink-0 overflow-hidden">
                           {book.thumb_url ? (
-                            <img
+                            <ProtectedCover
                               src={optimizeThumb(book.thumb_url)}
-                              alt={book.book_name}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
+                              className="w-full h-full"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-muted">
@@ -407,21 +405,22 @@ export function Header() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{book.book_name}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{book.book_name}</ProtectedHeading>
                           {book.abstract && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {book.abstract}
                             </p>
                           )}
-                          {book.stat_infos && book.stat_infos.length > 0 && (
+                          {(book.tags?.length || book.stat_infos?.length) ? (
                             <div className="flex flex-wrap gap-1.5 mt-2">
                                <span className="tag-pill text-[10px]">
-                                  {book.stat_infos[0]}
+                                  {book.tags?.[0] || book.stat_infos?.[0]}
                                </span>
                             </div>
-                          )}
+                          ) : null}
                         </div>
-                      </Link>
+                        <DecoyShield seed={book.book_name} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -432,22 +431,19 @@ export function Header() {
                 {isFreeReels && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((book: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={book.key}
-                        href={`/detail/freereels/${book.key}`}
+                        to={`/detail/freereels/${book.key}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(book.cover)}
-                          alt={book.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{book.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{book.title}</ProtectedHeading>
                           {book.desc && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {book.desc}
@@ -463,7 +459,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={book.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -472,22 +469,19 @@ export function Header() {
                 {isDramaNova && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={drama.dramaId}
-                        href={`/detail/dramanova/${drama.dramaId}`}
+                        to={`/detail/dramanova/${drama.dramaId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.posterImgUrl)}
-                          alt={drama.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.title}</ProtectedHeading>
                           {drama.description && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {drama.description}
@@ -503,7 +497,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -512,22 +507,19 @@ export function Header() {
                 {isGoodShort && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((book: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={book.bookId}
-                        href={`/detail/goodshort/${book.bookId}`}
+                        to={`/detail/goodshort/${book.bookId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(book.cover)}
-                          alt={book.bookName}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{book.bookName}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{book.bookName}</ProtectedHeading>
                           {book.introduction && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {book.introduction}
@@ -548,7 +540,8 @@ export function Header() {
                             </span>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={book.bookName} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -557,22 +550,19 @@ export function Header() {
                 {isPineDrama && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={drama.collection_id}
-                        href={`/detail/pinedrama/${drama.collection_id}`}
+                        to={`/detail/pinedrama/${drama.collection_id}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.cover)}
-                          alt={drama.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.title}</ProtectedHeading>
                           {drama.description && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {drama.description}
@@ -588,7 +578,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}
@@ -597,22 +588,19 @@ export function Header() {
                 {isFlickReels && searchResults && searchResults.length > 0 && (
                   <div className="grid gap-3">
                     {searchResults.map((drama: any, index: number) => (
-                      <Link
+                      <SafeRouteTrigger
                         key={`${drama.playletId}-${index}`}
-                        href={`/detail/flickreels/${drama.playletId}`}
+                        to={`/detail/flickreels/${drama.playletId}`}
                         onClick={handleSearchClose}
-                        className="flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
+                        className="relative flex gap-4 p-4 rounded-2xl bg-card hover:bg-muted transition-all text-left animate-fade-up overflow-hidden"
                         style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <img
+                        <ProtectedCover
                           src={optimizeThumb(drama.cover)}
-                          alt={drama.title}
-                          className="w-16 h-24 object-cover rounded-xl flex-shrink-0"
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          className="w-16 h-24 rounded-xl flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-display font-semibold text-foreground truncate">{drama.title}</h3>
+                          <ProtectedHeading level={3} className="font-display font-semibold text-foreground truncate">{drama.title}</ProtectedHeading>
                           {drama.description && (
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                               {drama.description}
@@ -628,7 +616,8 @@ export function Header() {
                             </div>
                           )}
                         </div>
-                      </Link>
+                        <DecoyShield seed={drama.title} />
+                      </SafeRouteTrigger>
                     ))}
                   </div>
                 )}

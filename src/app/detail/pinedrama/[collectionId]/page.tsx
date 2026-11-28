@@ -8,6 +8,7 @@ import { createWatchToken } from "@/lib/watch-session";
 import { useRouter, useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { optimizeBg, optimizePoster } from "@/lib/image-utils";
+import { ProtectedCover, ProtectedHeading, DecoyShield } from "@/components/ProtectedElements";
 
 export default function PineDramaDetailPage() {
   const params = useParams<{ collectionId: string }>();
@@ -39,11 +40,10 @@ export default function PineDramaDetailPage() {
       <div className="relative">
         {/* Background Blur */}
         <div className="absolute inset-0 overflow-hidden">
-          <img
+          <ProtectedCover
             src={optimizeBg(coverUrl)}
-            alt=""
-            className="w-full h-full object-cover opacity-20 blur-3xl scale-110"
-            referrerPolicy="no-referrer"
+            lazy={false}
+            className="w-full h-full opacity-20 blur-3xl scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background" />
         </div>
@@ -60,11 +60,10 @@ export default function PineDramaDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
             {/* Poster with hover overlay */}
             <div className="relative group">
-              <img
+              <ProtectedCover
                 src={optimizePoster(coverUrl)}
-                alt={data.title}
-                className="w-full max-w-[300px] mx-auto rounded-2xl shadow-2xl"
-                referrerPolicy="no-referrer"
+                lazy={false}
+                className="w-full max-w-[300px] aspect-[2/3] mx-auto rounded-2xl shadow-2xl"
               />
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
                 <button
@@ -81,11 +80,12 @@ export default function PineDramaDetailPage() {
             </div>
 
             {/* Info */}
-            <div className="space-y-6">
+            <div className="space-y-6 relative overflow-hidden">
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">
+                <ProtectedHeading level={1} className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">
                   {data.title}
-                </h1>
+                </ProtectedHeading>
+                <DecoyShield seed={data.title} />
                 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                    <div className="flex items-center gap-1.5">

@@ -1,5 +1,6 @@
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { DramaCardSkeleton } from "./DramaCardSkeleton";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import type { Drama } from "@/types/drama";
 
 interface DramaGridProps {
@@ -11,13 +12,13 @@ interface DramaGridProps {
 
 export function DramaGrid({ dramas, isLoading, title, subtitle }: DramaGridProps) {
   return (
-    <section className="py-8">
+    <ProtectedSection className="py-8">
       {(title || subtitle) && (
         <div className="mb-6">
           {title && (
-            <h2 className="font-display font-bold text-2xl md:text-3xl text-foreground">
+            <ProtectedHeading level={2} className="font-display font-bold text-2xl md:text-3xl text-foreground">
               {title}
-            </h2>
+            </ProtectedHeading>
           )}
           {subtitle && (
             <p className="text-muted-foreground mt-1">{subtitle}</p>
@@ -58,6 +59,6 @@ export function DramaGrid({ dramas, isLoading, title, subtitle }: DramaGridProps
           <p className="text-muted-foreground">Tidak ada drama ditemukan</p>
         </div>
       )}
-    </section>
+    </ProtectedSection>
   );
 }

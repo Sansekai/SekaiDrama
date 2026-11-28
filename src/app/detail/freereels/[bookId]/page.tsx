@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UnifiedErrorDisplay } from "@/components/UnifiedErrorDisplay";
 import { optimizeBg, optimizePoster } from "@/lib/image-utils";
 import { createWatchToken } from "@/lib/watch-session";
+import { ProtectedCover, ProtectedHeading, DecoyShield } from "@/components/ProtectedElements";
 
 export default function FreeReelsDetailPage() {
   const params = useParams();
@@ -46,10 +47,10 @@ export default function FreeReelsDetailPage() {
       <div className="relative">
         {/* Background Blur */}
         <div className="absolute inset-0 overflow-hidden">
-          <img
+          <ProtectedCover
             src={optimizeBg(drama.cover)}
-            alt=""
-            className="w-full h-full object-cover opacity-20 blur-3xl scale-110"
+            lazy={false}
+            className="w-full h-full opacity-20 blur-3xl scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background" />
         </div>
@@ -67,10 +68,10 @@ export default function FreeReelsDetailPage() {
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
             {/* Cover */}
             <div className="relative group">
-              <img
+              <ProtectedCover
                 src={optimizePoster(drama.cover)}
-                alt={drama.title}
-                className="w-full max-w-[300px] mx-auto rounded-2xl shadow-2xl"
+                lazy={false}
+                className="w-full max-w-[300px] aspect-[2/3] mx-auto rounded-2xl shadow-2xl"
               />
               {/* Overlay Play Button on Cover */}
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
@@ -88,11 +89,12 @@ export default function FreeReelsDetailPage() {
             </div>
 
             {/* Info */}
-            <div className="space-y-6">
+            <div className="space-y-6 relative overflow-hidden">
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4 text-white">
+                <ProtectedHeading level={1} className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4 text-white">
                   {drama.title}
-                </h1>
+                </ProtectedHeading>
+                <DecoyShield seed={drama.title} />
 
                 {/* Stats */}
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter, useParams } from "next/navigation";
 import { optimizeBg, optimizePoster } from "@/lib/image-utils";
 import { createWatchToken } from "@/lib/watch-session";
+import { ProtectedCover, ProtectedHeading, DecoyShield } from "@/components/ProtectedElements";
 
 export default function FlickReelsDetailPage() {
   const params = useParams<{ playletId: string }>();
@@ -39,7 +40,7 @@ export default function FlickReelsDetailPage() {
     <main className="min-h-screen pt-20">
       <div className="relative">
         <div className="absolute inset-0 overflow-hidden">
-          <img src={optimizeBg(data.cover)} alt="" className="w-full h-full object-cover opacity-20 blur-3xl scale-110" />
+          <ProtectedCover src={optimizeBg(data.cover)} lazy={false} className="w-full h-full opacity-20 blur-3xl scale-110" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background" />
         </div>
 
@@ -51,7 +52,7 @@ export default function FlickReelsDetailPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
             <div className="relative group">
-              <img src={optimizePoster(data.cover)} alt={data.title} className="w-full max-w-[300px] mx-auto rounded-2xl shadow-2xl" />
+              <ProtectedCover src={optimizePoster(data.cover)} lazy={false} className="w-full max-w-[300px] aspect-[2/3] mx-auto rounded-2xl shadow-2xl" />
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
                 <button onClick={handleWatch} className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg">
                   <Play className="w-5 h-5 fill-current" />
@@ -60,9 +61,10 @@ export default function FlickReelsDetailPage() {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-6 relative overflow-hidden">
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">{data.title}</h1>
+                <ProtectedHeading level={1} className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">{data.title}</ProtectedHeading>
+                <DecoyShield seed={data.title} />
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1.5">
                     <Play className="w-4 h-4" />

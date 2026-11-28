@@ -12,13 +12,17 @@ export async function GET(req: NextRequest) {
     }
 
     const res = await fetch(`${UPSTREAM_API}/goodshort/get-allepisode?bookId=${bookId}`, {
+      cache: "no-store",
       headers: {
         "User-Agent": "okhttp/4.12.0",
       },
     });
 
     if (!res.ok) {
-      throw new Error(`Failed to fetch goodshort allepisode: ${res.status}`);
+      return encryptedResponse(
+        { status: res.status, message: `Failed to fetch goodshort allepisode: ${res.status}`, data: null },
+        res.status
+      );
     }
 
     const data = await res.json();

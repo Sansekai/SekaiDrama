@@ -29,12 +29,27 @@ export function extractMeloloBooks(data: any): any[] {
     books.push(...data.books);
   }
 
-  // Deduplicate books by book_id
+  // Deduplicate and normalize books by book_id
   const seen = new Set<string>();
-  return books.filter((b) => {
-    if (!b || !b.book_id) return false;
-    if (seen.has(b.book_id)) return false;
-    seen.add(b.book_id);
-    return true;
-  });
+  const normalized: any[] = [];
+
+  for (const b of books) {
+    if (!b || !b.book_id) continue;
+    const id = String(b.book_id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+
+    const episodeCount = Number(b.episode_cnt ?? b.serial_count ?? 0);
+
+    normalized.push({
+      ...b,
+      book_id: id,
+      book_name: b.book_name || b.title || "",
+      thumb_url: b.thumb_url || b.cover || "",
+      episode_cnt: episodeCount,
+      serial_count: episodeCount,
+    });
+  }
+
+  return normalized;
 }

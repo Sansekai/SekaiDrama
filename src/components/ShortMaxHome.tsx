@@ -5,6 +5,7 @@ import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteShortMaxSection } from "./InfiniteShortMaxSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 export function ShortMaxHome() {
   const {
@@ -17,12 +18,12 @@ export function ShortMaxHome() {
   return (
     <div className="space-y-10 animate-fade-in pb-12">
       {/* Rekomendasi Section */}
-      <section>
+      <ProtectedSection>
         {errorRekomendasi || (!loadingRekomendasi && (!rekomendasiData?.data || rekomendasiData.data.length === 0)) ? (
           <>
-            <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+            <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
               Rekomendasi
-            </h2>
+            </ProtectedHeading>
             <UnifiedErrorDisplay
               title="Gagal Memuat Rekomendasi"
               message="Tidak dapat mengambil data drama."
@@ -42,9 +43,9 @@ export function ShortMaxHome() {
           </>
         ) : (
           <>
-            <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+            <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
               Rekomendasi
-            </h2>
+            </ProtectedHeading>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
               {rekomendasiData!.data.map((drama, index) => (
                 <UnifiedMediaCard
@@ -63,7 +64,7 @@ export function ShortMaxHome() {
             </div>
           </>
         )}
-      </section>
+      </ProtectedSection>
 
       {/* Infinite Scroll Section */}
       <InfiniteShortMaxSection title="Lainnya" />

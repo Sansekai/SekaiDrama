@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import Link from "next/link";
 import { Play, Flame } from "lucide-react";
 import { useReelShortHomepage } from "@/hooks/useReelShort";
 import { BannerCarousel } from "./BannerCarousel";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteReelShortSection } from "./InfiniteReelShortSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import type { ReelShortBook, ReelShortBanner } from "@/types/reelshort";
 
 export function ReelShortSection() {
@@ -71,10 +71,10 @@ export function ReelShortSection() {
 
       {/* Book Sections - Grid Layout */}
       {bookGroups.map((group, index) => (
-        <section key={index}>
-          <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+        <ProtectedSection key={index}>
+          <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
             {group.title}
-          </h2>
+          </ProtectedHeading>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
             {group.books
@@ -100,7 +100,7 @@ export function ReelShortSection() {
                 />
               ))}
           </div>
-        </section>
+        </ProtectedSection>
       ))}
 
       {/* Infinite Scroll Section */}

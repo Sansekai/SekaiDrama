@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     }
 
     const response = await fetch(
-      `${UPSTREAM_API}/get-episode?playlet_id=${playletId}&episodeNumber=${episodeNumber}`,
+      `${UPSTREAM_API}/get-episodes?playlet_id=${playletId}&episodeNumber=${episodeNumber}`,
       { cache: "no-store" }
     );
 

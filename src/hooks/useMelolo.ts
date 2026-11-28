@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useQuery, useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
@@ -11,26 +10,47 @@ export interface MeloloBook {
   thumb_url: string;
   abstract?: string;
   author?: string;
-  book_status?: string; // "1" ?
-  category_info?: string; // JSON string
+  book_status?: string;
+  status?: string;
+  category_info?: string;
+  category_schema?: string;
   stat_infos?: string[];
+  tags?: string[];
+  views?: string;
   serial_count?: number;
+  episode_cnt?: number;
+  episode_right_text?: string;
+  followed_cnt?: number;
+  series_play_cnt?: number;
+  content_type?: number;
+  duration?: number;
+  series_status?: number;
   [key: string]: any;
 }
 
 export interface MeloloResponse {
-  algo: number;
+  algo?: number;
   books: MeloloBook[];
   has_more?: boolean;
   next_offset?: number;
+  code?: number;
+  message?: string;
+  [key: string]: any;
 }
 
 export interface MeloloSearchResponse {
   code: number;
+  message?: string;
   data: {
-    search_data: {
+    books?: MeloloBook[];
+    search_data?: {
       books: MeloloBook[];
     }[];
+    has_more?: boolean;
+    next_offset?: number;
+    total?: number;
+    query_word?: string;
+    [key: string]: any;
   };
 }
 
@@ -39,17 +59,36 @@ export interface MeloloVideo {
   vid_index: number;
   title: string;
   cover: string;
-  episode_cover: string;
+  episode_cover?: string;
   duration: number;
-  digged_count: number;
-  comment_count: number;
+  digged_count?: number;
+  comment_count?: number;
+  series_id?: string;
+  disable_play?: boolean;
   [key: string]: any;
 }
 
 export interface MeloloDetailResponse {
   code: number;
+  message?: string;
   data: {
-    video_data: {
+    book_info?: {
+      book_id: string;
+      book_name: string;
+      thumb_url: string;
+      abstract: string;
+      episode_cnt: number;
+      episode_right_text?: string;
+      followed_cnt?: number;
+      series_play_cnt?: number;
+      category_schema?: string;
+      content_type?: number;
+      duration?: number;
+      series_status?: number;
+      [key: string]: any;
+    };
+    video_list?: MeloloVideo[];
+    video_data?: {
       series_id_str: string;
       series_title: string;
       series_cover: string;
@@ -137,7 +176,6 @@ export function useMeloloStream(videoId: string) {
     queryFn: () => fetchJson<MeloloStreamResponse>(`/api/melolo/stream?videoId=${videoId}`),
     enabled: !!videoId,
     staleTime: 10 * 1000,
-    placeholderData: keepPreviousData,
   });
 }
 

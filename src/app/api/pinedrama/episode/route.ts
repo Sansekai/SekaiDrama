@@ -15,18 +15,22 @@ export async function GET(request: Request) {
       );
     }
 
-    const targetUrl = new URL(`${UPSTREAM_API}/pinedrama/get-episodes`);
+    const targetUrl = new URL(`${UPSTREAM_API}/pinedrama/get-episode`);
     targetUrl.searchParams.set("collection_id", collectionId);
     targetUrl.searchParams.set("episodeNumber", episodeNumber);
 
     const res = await fetch(targetUrl.toString(), {
+      cache: "no-store",
       headers: {
         "User-Agent": "okhttp/4.12.0",
       },
     });
 
     if (!res.ok) {
-      throw new Error(`Failed to fetch pinedrama episode: ${res.status}`);
+      return encryptedResponse(
+        { status: res.status, message: `Failed to fetch pinedrama episode: ${res.status}`, data: null },
+        res.status
+      );
     }
 
     const data = await res.json();

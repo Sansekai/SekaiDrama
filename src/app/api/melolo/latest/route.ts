@@ -1,4 +1,3 @@
-
 import { type NextRequest } from "next/server";
 import { encryptedResponse, safeJson } from "@/lib/api-utils";
 import { extractMeloloBooks } from "../utils";
@@ -8,7 +7,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
-    const response = await fetch(`${baseUrl}/melolo/get-latest`, { cache: "no-store" });
+    let response = await fetch(`${baseUrl}/melolo/get-latest`, { cache: "no-store" });
+
+    if (!response.ok && response.status === 404) {
+      response = await fetch(`${baseUrl}/melolo/latest`, { cache: "no-store" });
+    }
 
     if (!response.ok) {
       return encryptedResponse({ books: [], code: response.status });

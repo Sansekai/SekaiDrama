@@ -1,8 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { Play } from "lucide-react";
 import { optimizeCover } from "@/lib/image-utils";
+import {
+  SafeRouteTrigger,
+  ProtectedCover,
+  ProtectedHeading,
+  DecoyShield,
+} from "./ProtectedElements";
 
 export interface BadgeConfig {
   text: string;
@@ -43,19 +48,17 @@ export function UnifiedMediaCard({
   };
 
   return (
-    <Link
-      href={link}
+    <SafeRouteTrigger
+      to={link}
       className="group relative block"
       style={{ animationDelay: `${index * 50}ms` }}
     >
       {/* Visual Container */}
       <div className="aspect-[2/3] relative overflow-hidden rounded-xl bg-muted/20">
-        <img
+        <ProtectedCover
           src={optimizeCover(cover)}
-          alt={title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          loading="lazy"
-          referrerPolicy="no-referrer"
+          className="w-full h-full transition-transform duration-500 group-hover:scale-110"
+          lazy
         />
 
         {/* Gradient Overlay */}
@@ -111,14 +114,20 @@ export function UnifiedMediaCard({
             <Play className="w-4 h-4 md:w-5 md:h-5 text-white fill-white ml-0.5" />
           </div>
         </div>
+
+        <DecoyShield seed={title} />
       </div>
 
       {/* Title */}
-      <div className="pt-2 md:pt-3 pb-1">
-        <h3 className="font-display font-semibold text-xs md:text-sm leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors">
+      <div className="pt-2 md:pt-3 pb-1 relative overflow-hidden">
+        <ProtectedHeading
+          level={3}
+          className="font-display font-semibold text-xs md:text-sm leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors"
+        >
           {title}
-        </h3>
+        </ProtectedHeading>
+        <DecoyShield seed={`t-${index}-${title}`} />
       </div>
-    </Link>
+    </SafeRouteTrigger>
   );
 }

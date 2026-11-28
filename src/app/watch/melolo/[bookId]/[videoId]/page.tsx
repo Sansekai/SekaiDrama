@@ -1,18 +1,18 @@
-
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useMeloloDetail, useMeloloStream } from "@/hooks/useMelolo";
 import { ChevronLeft, ChevronRight, Loader2, List, AlertCircle, Settings } from "lucide-react";
 import Link from "next/link";
+import { getWatchSession, updateWatchSession, createWatchToken } from "@/lib/watch-session";
+import { SafeRouteTrigger } from "@/components/ProtectedElements";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
 
 interface VideoQuality {
   name: string;
@@ -24,30 +24,76 @@ export default function MeloloWatchPage() {
   const router = useRouter();
   const [showEpisodeList, setShowEpisodeList] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [selectedQuality, setSelectedQuality] = useState<VideoQuality | null>(null);
   const [userSelectedQualityName, setUserSelectedQualityName] = useState<string | null>(null);
-  
-  // params.videoId is now a random token, not the real video ID
-  const [currentToken, setCurrentToken] = useState(params.videoId || "");
-  
-  // Resolve real videoId from session token
+
+  // Initialize or retrieve watch session token
+  const [currentToken, setCurrentToken] = useState(() => {
+    const existing = getWatchSession(params.videoId);
+    if (existing) return params.videoId;
+    return createWatchToken({
+      platform: "melolo",
+      bookId: params.bookId,
+      episodeId: params.videoId,
+      episodeIndex: 0,
+    });
+  });
+
   const session = getWatchSession(currentToken);
-  const [currentVideoId, setCurrentVideoId] = useState(session?.episodeId || "");
 
-  // Redirect to detail page if no valid session (direct URL access)
-  useEffect(() => {
-    if (!session && params.videoId) {
-      router.replace(`/detail/melolo/${params.bookId}`);
-    }
-  }, [session, params.videoId, params.bookId, router]);
+  // Track episode index
+  const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(() => {
+    return session?.episodeIndex ?? 0;
+  });
 
-  // Keep previous data to avoid unmounting video during transitions
+  // Fetch drama detail
   const { data: detailData, isLoading: detailLoading } = useMeloloDetail(params.bookId || "");
+
+  const rawData = detailData?.data;
+  const bookInfo = rawData?.book_info;
+  const videoData = rawData?.video_data;
+  const videoList = rawData?.video_list || videoData?.video_list || [];
+
+  const dramaTitle = bookInfo?.book_name || videoData?.series_title || "";
+  const dramaCover = bookInfo?.thumb_url || videoData?.series_cover || "";
+  const dramaIntro = bookInfo?.abstract || videoData?.series_intro || "";
+  const totalEpisodes = Number(bookInfo?.episode_cnt || videoData?.episode_cnt || videoList.length || 0);
+
+  const drama = (bookInfo || videoData || dramaTitle) ? {
+    series_id_str: String(bookInfo?.book_id || videoData?.series_id_str || params.bookId),
+    series_title: dramaTitle,
+    series_cover: dramaCover,
+    series_intro: dramaIntro,
+    episode_cnt: totalEpisodes,
+    video_list: videoList,
+  } : null;
+
+  // Sync initial episode index once on mount if session had a specific videoId
+  const initialSyncedRef = useRef(false);
+  useEffect(() => {
+    if (!initialSyncedRef.current && videoList.length > 0) {
+      initialSyncedRef.current = true;
+      if (session?.episodeId) {
+        const idx = videoList.findIndex((v) => String(v.vid) === String(session.episodeId));
+        if (idx !== -1) {
+          setCurrentEpisodeIndex(idx);
+        }
+      }
+    }
+  }, [videoList, session?.episodeId]);
+
+  // Determine active video ID based on current index
+  const currentVideo = videoList[currentEpisodeIndex] || null;
+  const currentVideoId = currentVideo?.vid 
+    ? String(currentVideo.vid) 
+    : (session?.episodeId && session.episodeId !== params.bookId ? session.episodeId : "");
+
+  // Fetch stream for current episode
   const { data: streamData, isLoading: streamLoading, isFetching: streamFetching } = useMeloloStream(currentVideoId);
 
-  const drama = detailData?.data?.video_data;
   const rawVideoModel = streamData?.data?.video_model;
 
-  // Process video qualities
+  // Process video qualities for current video
   const qualities = useMemo(() => {
     const fixProtocol = (urlStr?: string) => {
       if (!urlStr) return "";
@@ -58,9 +104,14 @@ export default function MeloloWatchPage() {
     };
 
     if (!streamData) return [];
+    // Ensure streamData matches currentVideoId if streamData has videoId
+    if (streamData.videoId && currentVideoId && String(streamData.videoId) !== String(currentVideoId)) {
+      return [];
+    }
+
     const availableQualities: VideoQuality[] = [];
 
-    // 1. Direct qualities array from streamData (new endpoint /melolo/episode response)
+    // 1. Direct qualities array from streamData
     if (Array.isArray(streamData.qualities) && streamData.qualities.length > 0) {
       streamData.qualities.forEach((q: any) => {
         const streamUrl = fixProtocol(q.streamUrl || q.url || q.main_url || q.backupUrl);
@@ -104,9 +155,9 @@ export default function MeloloWatchPage() {
         if (rawVideoModel) {
           parsedModel = typeof rawVideoModel === "string" ? JSON.parse(rawVideoModel) : rawVideoModel;
         }
-        const videoList = parsedModel?.video_list;
+        const videoListObj = parsedModel?.video_list;
 
-        if (videoList) {
+        if (videoListObj) {
           const qualityMap: Record<string, string> = {
             video_1: "240p",
             video_2: "360p",
@@ -115,7 +166,7 @@ export default function MeloloWatchPage() {
             video_5: "720p",
           };
 
-          Object.entries(videoList).forEach(([key, value]: [string, any]) => {
+          Object.entries(videoListObj).forEach(([key, value]: [string, any]) => {
             const finalUrl = fixProtocol(value?.main_url_decoded || value?.main_url);
             if (finalUrl) {
               availableQualities.push({
@@ -144,103 +195,162 @@ export default function MeloloWatchPage() {
     });
 
     return availableQualities;
-  }, [rawVideoModel, streamData]);
+  }, [streamData, currentVideoId, rawVideoModel]);
 
-  // Determine active quality (prefer user choice if set, else 540p, 480p, 360p, 240p, or qualities[0])
-  const activeQuality = useMemo(() => {
-    if (qualities.length === 0) return null;
+  // Set / update selectedQuality when qualities change for current episode
+  useEffect(() => {
+    if (qualities.length > 0) {
+      let nextQuality: VideoQuality | null = null;
 
-    if (userSelectedQualityName) {
-      const match = qualities.find((q) => q.name === userSelectedQualityName);
-      if (match) return match;
+      if (userSelectedQualityName) {
+        nextQuality = qualities.find((q) => q.name === userSelectedQualityName) || null;
+      }
+
+      if (!nextQuality) {
+        // Default to 540p if available, else 720p > 480p > 360p > 240p > first
+        nextQuality =
+          qualities.find((q) => q.name.includes("540")) ||
+          qualities.find((q) => q.name.includes("720")) ||
+          qualities.find((q) => q.name.includes("480")) ||
+          qualities.find((q) => q.name.includes("360")) ||
+          qualities.find((q) => q.name.includes("240")) ||
+          qualities[0];
+      }
+
+      if (nextQuality && (!selectedQuality || nextQuality.url !== selectedQuality.url)) {
+        setSelectedQuality(nextQuality);
+      }
+    }
+  }, [qualities, userSelectedQualityName, selectedQuality]);
+
+  // Handle video source loading & autoPlay — preserves video element for fullscreen
+  const lastLoadedSrcRef = useRef<string>("");
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !selectedQuality?.url) return;
+
+    if (lastLoadedSrcRef.current !== selectedQuality.url) {
+      lastLoadedSrcRef.current = selectedQuality.url;
+      video.src = selectedQuality.url;
+      video.load();
+      video.play().catch((err) => {
+        console.warn("Auto-play was prevented by browser:", err);
+      });
+    }
+  }, [selectedQuality?.url]);
+
+  // Guard to prevent double-advancing episodes when ended event fires
+  const isAdvancingRef = useRef(false);
+
+  // Handle episode change
+  const handleEpisodeChange = useCallback((index: number) => {
+    if (index < 0) return;
+    if (videoList.length > 0 && index >= videoList.length) return;
+
+    // Lock auto-advance immediately so duplicate events cannot trigger during transition
+    isAdvancingRef.current = true;
+
+    // Pause video and reset time so previous episode's ended state is cleared
+    const video = videoRef.current;
+    if (video) {
+      video.pause();
+      try {
+        video.currentTime = 0;
+      } catch {}
     }
 
-    return (
-      qualities.find((q) => q.name.includes("540")) ||
-      qualities.find((q) => q.name.includes("480")) ||
-      qualities.find((q) => q.name.includes("360")) ||
-      qualities.find((q) => q.name.includes("240")) ||
-      qualities[0]
-    );
-  }, [qualities, userSelectedQualityName]);
-
-  // Find current episode index
-  const currentEpisodeIndex = drama?.video_list?.findIndex(v => v.vid === currentVideoId) ?? -1;
-  const totalEpisodes = drama?.video_list?.length || 0;
-
-  const handleEpisodeChange = (index: number) => {
-    if (!drama?.video_list?.[index]) return;
-    const nextVideoId = drama.video_list[index].vid;
-    
-    // Update internal state with REAL videoId for API calls
-    setCurrentVideoId(nextVideoId);
-    
-    // Update session token and URL with NEW random token
-    const newToken = updateWatchSession(currentToken, { episodeId: nextVideoId });
-    setCurrentToken(newToken);
-    const newUrl = `/watch/melolo/${params.bookId}/${newToken}`;
-    window.history.pushState({ path: newUrl }, "", newUrl);
-    
+    lastLoadedSrcRef.current = "";
     setShowEpisodeList(false);
-  };
+    setCurrentEpisodeIndex(index);
+    setSelectedQuality(null); // Clear selected quality to allow new episode quality to load
 
-  const handleVideoEnded = () => {
-    if (currentEpisodeIndex !== -1 && currentEpisodeIndex < totalEpisodes - 1) {
+    const nextVid = videoList[index]?.vid;
+    const newToken = updateWatchSession(currentToken, {
+      episodeId: nextVid ? String(nextVid) : undefined,
+      episodeIndex: index,
+    });
+    setCurrentToken(newToken);
+
+    window.history.replaceState(null, "", `/watch/melolo/${params.bookId}/${newToken}`);
+  }, [currentToken, params.bookId, videoList]);
+
+  // Auto-next on video ended (like ShortMax, strictly advances 1 episode)
+  const handleVideoEnded = useCallback(() => {
+    if (isAdvancingRef.current) return;
+    if (currentEpisodeIndex < totalEpisodes - 1) {
+      isAdvancingRef.current = true;
       handleEpisodeChange(currentEpisodeIndex + 1);
+    }
+  }, [currentEpisodeIndex, totalEpisodes, handleEpisodeChange]);
+
+  // Quality switch handler (preserves current playback time in fullscreen)
+  const handleQualityChange = (q: VideoQuality) => {
+    setUserSelectedQualityName(q.name);
+    setSelectedQuality(q);
+    const video = videoRef.current;
+    if (video) {
+      const curTime = video.currentTime;
+      const isPaused = video.paused;
+      video.src = q.url;
+      video.currentTime = curTime;
+      if (!isPaused) {
+        video.play().catch(() => {});
+      }
     }
   };
 
   // Guard: If logic fails completely and we have no data after loading
   if (!detailLoading && !drama) {
     return (
-       <main className="fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
+      <main className="fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
         <AlertCircle className="w-12 h-12 text-destructive mb-4" />
         <h2 className="text-2xl font-bold text-white mb-4">Video tidak ditemukan</h2>
         <button onClick={() => router.back()} className="text-primary hover:underline">
           Kembali
         </button>
       </main>
-    )
+    );
   }
 
   return (
     <main className="fixed inset-0 bg-black flex flex-col">
-       {/* Header Overlay */}
-       <div className="absolute top-0 left-0 right-0 z-40 h-16 pointer-events-none">
+      {/* Header Overlay */}
+      <div className="absolute top-0 left-0 right-0 z-40 h-16 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/50 to-transparent" />
         <div className="relative z-10 flex items-center justify-between h-full px-4 max-w-7xl mx-auto pointer-events-auto">
-          <Link
-            href={`/detail/melolo/${params.bookId}`}
+          <SafeRouteTrigger
+            to={`/detail/melolo/${params.bookId}`}
             className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10"
           >
             <ChevronLeft className="w-6 h-6" />
             <span className="text-primary font-bold hidden sm:inline shadow-black drop-shadow-md">SekaiDrama</span>
-          </Link>
+          </SafeRouteTrigger>
 
           <div className="text-center flex-1 px-4 min-w-0">
             <h1 className="text-white font-medium truncate text-sm sm:text-base drop-shadow-md">
               {drama?.series_title || "Loading..."}
             </h1>
             <p className="text-white/80 text-xs drop-shadow-md">
-              Episode {currentEpisodeIndex !== -1 ? currentEpisodeIndex + 1 : "..."}
+              Episode {currentEpisodeIndex + 1}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-             {/* Quality Selector */}
-             <DropdownMenu>
+            {/* Quality Selector */}
+            <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="p-2 text-white/90 hover:text-white transition-colors rounded-full hover:bg-white/10 flex items-center gap-1">
                   <Settings className="w-6 h-6 drop-shadow-md" />
-                  <span className="text-xs font-bold drop-shadow-md hidden sm:inline">{activeQuality?.name || "..."}</span>
+                  <span className="text-xs font-bold drop-shadow-md hidden sm:inline">{selectedQuality?.name || "..."}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-black/90 border-white/10 text-white">
                 {qualities.map((q) => (
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     key={q.name}
-                    className={`cursor-pointer ${activeQuality?.name === q.name ? "bg-white/20 font-bold text-primary" : "hover:bg-white/10"}`}
-                    onClick={() => setUserSelectedQualityName(q.name)}
+                    className={`cursor-pointer ${selectedQuality?.name === q.name ? "bg-white/20 font-bold text-primary" : "hover:bg-white/10"}`}
+                    onClick={() => handleQualityChange(q)}
                   >
                     {q.name}
                   </DropdownMenuItem>
@@ -258,68 +368,81 @@ export default function MeloloWatchPage() {
         </div>
       </div>
 
-       {/* Video Player */}
-       <div className="flex-1 w-full h-full relative bg-black flex flex-col items-center justify-center">
-         <div className="relative w-full h-full flex items-center justify-center">
-            {activeQuality ? (
-              <video
-                ref={videoRef}
-                src={activeQuality.url}
-                controls
-                autoPlay
-                playsInline
-                onEnded={handleVideoEnded}
-                className="w-full h-full object-contain max-h-[100dvh]"
-              />
-            ) : (
-                // Fallback while loading quality
-                <div className="w-full h-full flex items-center justify-center text-white/50">
-                    {streamLoading || streamFetching ? (
-                      <Loader2 className="w-12 h-12 animate-spin text-primary drop-shadow-md" />
-                    ) : (
-                      "Video unavailable"
-                    )}
-                </div>
-            )}
-            
-            {/* Loading Overlay */}
-            {(streamLoading || streamFetching || detailLoading) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 z-30 pointer-events-none">
-                 <Loader2 className="w-12 h-12 animate-spin text-primary drop-shadow-md" />
-              </div>
-            )}
-         </div>
+      {/* Video Player */}
+      <div className="flex-1 w-full h-full relative bg-black flex flex-col items-center justify-center">
+        <div className="relative w-full h-full flex items-center justify-center">
+          {/* 
+              Video Element:
+              We keep the VIDEO element permanently mounted without a 'key'
+              to allow the DOM element to be preserved across episode transitions.
+              This is CRITICAL for maintaining Fullscreen status automatically across episodes.
+          */}
+          <video
+            ref={videoRef}
+            controls
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
+            autoPlay
+            playsInline
+            crossOrigin="anonymous"
+            {...({ disableRemotePlayback: true, referrerPolicy: "no-referrer" } as any)}
+            onEnded={handleVideoEnded}
+            onPlaying={() => {
+              isAdvancingRef.current = false;
+            }}
+            className="w-full h-full object-contain max-h-[100dvh]"
+          />
 
-         {/* Navigation Controls */}
-         <div className="absolute bottom-20 md:bottom-12 left-0 right-0 z-40 pointer-events-none flex justify-center pb-safe-area-bottom">
-            <div className={`flex items-center gap-2 md:gap-6 pointer-events-auto bg-black/60 backdrop-blur-md px-3 py-1.5 md:px-6 md:py-3 rounded-full border border-white/10 shadow-lg transition-all scale-90 md:scale-100 origin-bottom ${showEpisodeList ? 'opacity-0' : 'opacity-100'}`}>
-                <button
-                  onClick={() => currentEpisodeIndex > 0 && handleEpisodeChange(currentEpisodeIndex - 1)}
-                  disabled={currentEpisodeIndex <= 0}
-                  className="p-1.5 md:p-2 rounded-full text-white disabled:opacity-30 hover:bg-white/10 transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4 md:w-6 md:h-6" />
-                </button>
-                
-                <span className="text-white font-medium text-xs md:text-sm tabular-nums min-w-[60px] md:min-w-[80px] text-center">
-                  Ep {currentEpisodeIndex !== -1 ? currentEpisodeIndex + 1 : "-"} / {totalEpisodes}
-                </span>
-
-                <button
-                  onClick={() => currentEpisodeIndex < totalEpisodes - 1 && handleEpisodeChange(currentEpisodeIndex + 1)}
-                  disabled={currentEpisodeIndex >= totalEpisodes - 1}
-                  className="p-1.5 md:p-2 rounded-full text-white disabled:opacity-30 hover:bg-white/10 transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4 md:w-6 md:h-6" />
-                </button>
+          {/* Fallback if no quality available after loading */}
+          {!selectedQuality && !streamLoading && !streamFetching && !detailLoading && (
+            <div className="absolute inset-0 flex items-center justify-center text-white/50 bg-black">
+              Video unavailable
             </div>
-         </div>
-       </div>
+          )}
 
-       {/* Episode List Sidebar */}
-       {showEpisodeList && drama && (
+          {/* Loading Overlay */}
+          {(streamLoading || streamFetching || detailLoading || !selectedQuality) && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 z-30 pointer-events-none">
+              <Loader2 className="w-12 h-12 animate-spin text-primary drop-shadow-md" />
+            </div>
+          )}
+        </div>
+
+        {/* Navigation Controls */}
+        <div className="absolute bottom-20 md:bottom-12 left-0 right-0 z-40 pointer-events-none flex justify-center pb-safe-area-bottom">
+          <div
+            className={`flex items-center gap-2 md:gap-6 pointer-events-auto bg-black/60 backdrop-blur-md px-3 py-1.5 md:px-6 md:py-3 rounded-full border border-white/10 shadow-lg transition-all scale-90 md:scale-100 origin-bottom ${
+              showEpisodeList ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <button
+              onClick={() => currentEpisodeIndex > 0 && handleEpisodeChange(currentEpisodeIndex - 1)}
+              disabled={currentEpisodeIndex <= 0}
+              className="p-1.5 md:p-2 rounded-full text-white disabled:opacity-30 hover:bg-white/10 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4 md:w-6 md:h-6" />
+            </button>
+
+            <span className="text-white font-medium text-xs md:text-sm tabular-nums min-w-[60px] md:min-w-[80px] text-center">
+              Ep {currentEpisodeIndex + 1} / {totalEpisodes}
+            </span>
+
+            <button
+              onClick={() => currentEpisodeIndex < totalEpisodes - 1 && handleEpisodeChange(currentEpisodeIndex + 1)}
+              disabled={currentEpisodeIndex >= totalEpisodes - 1}
+              className="p-1.5 md:p-2 rounded-full text-white disabled:opacity-30 hover:bg-white/10 transition-colors"
+            >
+              <ChevronRight className="w-4 h-4 md:w-6 md:h-6" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Episode List Sidebar */}
+      {showEpisodeList && drama && (
         <>
-          <div 
+          <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
             onClick={() => setShowEpisodeList(false)}
           />
@@ -339,15 +462,16 @@ export default function MeloloWatchPage() {
               </button>
             </div>
             <div className="p-3 grid grid-cols-5 gap-2">
-              {drama.video_list.map((video, idx) => (
+              {videoList.map((video, idx) => (
                 <button
-                  key={video.vid}
+                  key={video.vid || idx}
                   onClick={() => handleEpisodeChange(idx)}
                   className={`
                     aspect-square flex items-center justify-center rounded-lg text-sm font-medium transition-all
-                    ${idx === currentEpisodeIndex 
-                      ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                      : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
+                    ${
+                      idx === currentEpisodeIndex
+                        ? "bg-primary text-white shadow-lg shadow-primary/20"
+                        : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
                     }
                   `}
                 >

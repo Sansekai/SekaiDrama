@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Hls from "hls.js";
 import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
+import { SafeRouteTrigger } from "@/components/ProtectedElements";
 
 export default function NetShortWatchPage() {
   const params = useParams<{ shortPlayId: string }>();
@@ -231,13 +232,13 @@ export default function NetShortWatchPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/50 to-transparent" />
         
         <div className="relative z-10 flex items-center justify-between h-full px-4 max-w-7xl mx-auto pointer-events-auto">
-          <Link
-            href={`/detail/netshort/${shortPlayId}`}
+          <SafeRouteTrigger
+            to={`/detail/netshort/${shortPlayId}`}
             className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10"
           >
             <ChevronLeft className="w-6 h-6" />
             <span className="text-primary font-bold hidden sm:inline shadow-black drop-shadow-md">SekaiDrama</span>
-          </Link>
+          </SafeRouteTrigger>
           
           <div className="text-center flex-1 px-4 min-w-0">
             <h1 className="text-white font-medium truncate text-sm sm:text-base drop-shadow-md">
@@ -281,6 +282,9 @@ export default function NetShortWatchPage() {
               ref={videoRef}
               className="w-full h-full object-contain max-h-[100dvh]"
               controls
+              controlsList="nodownload noremoteplayback"
+              disablePictureInPicture
+              onContextMenu={(e) => e.preventDefault()}
               playsInline
               autoPlay
               crossOrigin="anonymous"

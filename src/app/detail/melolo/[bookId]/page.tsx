@@ -1,14 +1,13 @@
-
 "use client";
 
 import { UnifiedErrorDisplay } from "@/components/UnifiedErrorDisplay";
 import { useMeloloDetail } from "@/hooks/useMelolo";
-import { Play, ChevronLeft, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { Play, ChevronLeft } from "lucide-react";
 import { createWatchToken } from "@/lib/watch-session";
 import { useRouter, useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { optimizeBg, optimizePoster } from "@/lib/image-utils";
+import { ProtectedCover, ProtectedHeading, DecoyShield } from "@/components/ProtectedElements";
 
 export default function MeloloDetailPage() {
   const params = useParams<{ bookId: string }>();
@@ -19,7 +18,19 @@ export default function MeloloDetailPage() {
     return <DetailSkeleton />;
   }
 
-  if (error || !data?.data?.video_data) {
+  const rawData = data?.data;
+  const bookInfo = rawData?.book_info;
+  const videoData = rawData?.video_data;
+  const videoList = rawData?.video_list || videoData?.video_list || [];
+
+  const title = bookInfo?.book_name || videoData?.series_title || "";
+  const cover = bookInfo?.thumb_url || videoData?.series_cover || "";
+  const intro = bookInfo?.abstract || videoData?.series_intro || "";
+  const episodeCount = Number(bookInfo?.episode_cnt || videoData?.episode_cnt || videoList.length || 0);
+  const author = bookInfo?.author || videoData?.author || "";
+  const status = bookInfo?.status || (bookInfo?.series_status === 1 ? "Selesai" : undefined);
+
+  if (error || (!bookInfo && !videoData && !title)) {
     return (
       <div className="min-h-screen pt-24 px-4">
         <UnifiedErrorDisplay 
@@ -32,8 +43,35 @@ export default function MeloloDetailPage() {
     );
   }
 
-  const drama = data.data.video_data;
-  const firstEpisodeId = drama.video_list?.[0]?.vid;
+  const firstEpisodeId = videoList[0]?.vid;
+
+  // Extract categories / tags
+  let tags: string[] = [];
+  if (Array.isArray(bookInfo?.tags) && bookInfo.tags.length > 0) {
+    tags = bookInfo.tags;
+  } else {
+    try {
+      const rawSchema = bookInfo?.category_schema || videoData?.category_schema || bookInfo?.category_info;
+      if (rawSchema) {
+        const parsed = typeof rawSchema === "string" ? JSON.parse(rawSchema) : rawSchema;
+        if (Array.isArray(parsed)) {
+          tags = parsed.map((c: any) => c?.name || c?.Name).filter(Boolean);
+        }
+      }
+    } catch {}
+  }
+
+  const handleStartWatch = (vid?: string) => {
+    const targetVid = vid || firstEpisodeId || (videoList[0]?.vid ? String(videoList[0].vid) : String(params.bookId));
+    const targetIndex = videoList.findIndex(v => String(v.vid) === String(targetVid));
+    const token = createWatchToken({ 
+      platform: 'melolo', 
+      bookId: params.bookId, 
+      episodeId: targetVid,
+      episodeIndex: targetIndex !== -1 ? targetIndex : 0,
+    });
+    router.push(`/watch/melolo/${params.bookId}/${token}`);
+  };
 
   return (
     <main className="min-h-screen pt-20">
@@ -41,11 +79,10 @@ export default function MeloloDetailPage() {
       <div className="relative">
         {/* Background Blur */}
         <div className="absolute inset-0 overflow-hidden">
-          <img
-            src={optimizeBg(drama.series_cover)}
-            alt=""
-            className="w-full h-full object-cover opacity-20 blur-3xl scale-110"
-            referrerPolicy="no-referrer"
+          <ProtectedCover
+            src={optimizeBg(cover)}
+            lazy={false}
+            className="w-full h-full opacity-20 blur-3xl scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background" />
         </div>
@@ -60,70 +97,82 @@ export default function MeloloDetailPage() {
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
+            {/* Poster with hover overlay */}
             <div className="relative group">
-              <img
-                src={optimizePoster(drama.series_cover)}
-                alt={drama.series_title}
-                className="w-full max-w-[300px] mx-auto rounded-2xl shadow-2xl"
-                referrerPolicy="no-referrer"
+              <ProtectedCover
+                src={optimizePoster(cover)}
+                lazy={false}
+                className="w-full max-w-[300px] aspect-[2/3] mx-auto rounded-2xl shadow-2xl"
               />
-              {firstEpisodeId && (
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
-                  <button
-                    onClick={() => {
-                      const token = createWatchToken({ platform: 'melolo', bookId: params.bookId, episodeId: firstEpisodeId });
-                      router.push(`/watch/melolo/${params.bookId}/${token}`);
-                    }}
-                    className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg"
-                  >
-                    <Play className="w-5 h-5 fill-current" />
-                    Tonton Sekarang
-                  </button>
-                </div>
-              )}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
+                <button
+                  onClick={() => handleStartWatch()}
+                  className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg"
+                >
+                  <Play className="w-5 h-5 fill-current" />
+                  Tonton Sekarang
+                </button>
+              </div>
             </div>
 
             {/* Info */}
-            <div className="space-y-6">
+            <div className="space-y-6 relative overflow-hidden">
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">
-                  {drama.series_title}
-                </h1>
+                <ProtectedHeading level={1} className="text-3xl md:text-4xl font-bold font-display gradient-text mb-4">
+                  {title}
+                </ProtectedHeading>
+                <DecoyShield seed={title} />
                 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                   <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5">
                     <Play className="w-4 h-4" />
-                    <span>{drama.episode_cnt} Episode</span>
+                    <span>{episodeCount > 0 ? `${episodeCount} Episode` : "Episode"}</span>
                   </div>
+                  {status && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full border border-primary/20">
+                        {status}
+                      </span>
+                    </div>
+                  )}
+                  {author && (
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span>Author: {author}</span>
+                    </div>
+                  )}
                 </div>
+
+                {/* Categories / Tags */}
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {tags.map((tag, idx) => (
+                      <span key={idx} className="tag-pill text-xs">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-               {/* Description */}
-               <div className="glass rounded-xl p-4">
+              {/* Description */}
+              <div className="glass rounded-xl p-4">
                 <h3 className="font-semibold text-foreground mb-2">Sinopsis</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  {drama.series_intro}
+                  {intro || "Tidak ada sinopsis."}
                 </p>
               </div>
 
               {/* Watch Button */}
-              {firstEpisodeId && (
-                <button
-                  onClick={() => {
-                    const token = createWatchToken({ platform: 'melolo', bookId: params.bookId, episodeId: firstEpisodeId });
-                    router.push(`/watch/melolo/${params.bookId}/${token}`);
-                  }}
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-full font-semibold text-primary-foreground transition-all hover:scale-105 shadow-lg"
-                  style={{ background: "var(--gradient-primary)" }}
-                >
-                  <Play className="w-5 h-5 fill-current" />
-                  Mulai Menonton
-                </button>
-              )}
+              <button
+                onClick={() => handleStartWatch()}
+                className="inline-flex items-center gap-2 px-8 py-3 rounded-full font-semibold text-primary-foreground transition-all hover:scale-105 shadow-lg"
+                style={{ background: "var(--gradient-primary)" }}
+              >
+                <Play className="w-5 h-5 fill-current" />
+                Mulai Menonton
+              </button>
             </div>
           </div>
-
-
         </div>
       </div>
     </main>

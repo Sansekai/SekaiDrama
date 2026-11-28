@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { useInfiniteShortMaxDramas } from "@/hooks/useShortMax";
 import { Loader2 } from "lucide-react";
 
@@ -53,21 +54,21 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
 
   if (isError) {
     return (
-      <section>
-        <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+      <ProtectedSection>
+        <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
           {title}
-        </h2>
+        </ProtectedHeading>
         <UnifiedErrorDisplay
           title={`Gagal Memuat ${title}`}
           message="Tidak dapat mengambil data drama."
           onRetry={() => refetch()}
         />
-      </section>
+      </ProtectedSection>
     );
   }
   if (isLoading || !data) {
     return (
-      <section className="space-y-4">
+      <ProtectedSection className="space-y-4">
         {/* Title Skeleton */}
         <div className="h-7 md:h-8 w-48 bg-white/10 rounded-lg animate-pulse mb-4" />
         {/* Card Grid Skeleton */}
@@ -76,31 +77,31 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
             <UnifiedMediaCardSkeleton key={i} />
           ))}
         </div>
-      </section>
+      </ProtectedSection>
     );
   }
 
   // Show error display when data failed to load or returned empty
   if (isError || (!isLoading && data && allDramas.length === 0)) {
     return (
-      <section>
-        <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+      <ProtectedSection>
+        <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
           {title}
-        </h2>
+        </ProtectedHeading>
         <UnifiedErrorDisplay
           title={`Gagal Memuat ${title}`}
           message="Tidak dapat mengambil data drama."
           onRetry={() => refetch()}
         />
-      </section>
+      </ProtectedSection>
     );
   }
 
   return (
-    <section>
-      <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+    <ProtectedSection>
+      <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
         {title}
-      </h2>
+      </ProtectedHeading>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
         {allDramas.map((drama, index) => (
@@ -125,6 +126,6 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
           <p className="text-muted-foreground text-sm">Sudah mencapai akhir daftar</p>
         )}
       </div>
-    </section>
+    </ProtectedSection>
   );
 }

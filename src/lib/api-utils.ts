@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { encryptData } from "@/lib/crypto";
+import { encryptPayload } from "@/lib/crypto";
 
 export async function safeJson<T>(response: Response): Promise<T> {
   const text = await response.text();
@@ -15,7 +15,7 @@ export async function safeJson<T>(response: Response): Promise<T> {
   }
 }
 
-export function encryptedResponse(data: any, status = 200) {
-  const encrypted = encryptData(data);
-  return NextResponse.json({ success: true, data: encrypted }, { status });
+export function encryptedResponse(data: unknown, status = 200) {
+  const envelope = encryptPayload(data);
+  return NextResponse.json(envelope, { status });
 }

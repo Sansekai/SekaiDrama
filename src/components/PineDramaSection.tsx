@@ -3,6 +3,7 @@
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { formatViews } from "@/hooks/usePineDrama";
 import type { PineDramaCollection } from "@/types/pinedrama";
 
@@ -17,22 +18,22 @@ interface PineDramaSectionProps {
 export function PineDramaSection({ title, dramas, isLoading, error, onRetry }: PineDramaSectionProps) {
   if (error) {
     return (
-      <section>
-        <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+      <ProtectedSection>
+        <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
           {title}
-        </h2>
+        </ProtectedHeading>
         <UnifiedErrorDisplay 
           title={`Gagal Memuat ${title}`}
           message="Tidak dapat mengambil data drama."
           onRetry={onRetry}
         />
-      </section>
+      </ProtectedSection>
     );
   }
 
   if (isLoading) {
     return (
-      <section className="space-y-4">
+      <ProtectedSection className="space-y-4">
         <div className="h-7 md:h-8 w-48 bg-white/10 rounded-lg animate-pulse mb-4" />
         
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -40,15 +41,15 @@ export function PineDramaSection({ title, dramas, isLoading, error, onRetry }: P
             <UnifiedMediaCardSkeleton key={i} />
           ))}
         </div>
-      </section>
+      </ProtectedSection>
     );
   }
 
   return (
-    <section>
-      <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
+    <ProtectedSection>
+      <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
         {title}
-      </h2>
+      </ProtectedHeading>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
         {dramas?.map((drama, index) => (
@@ -73,6 +74,6 @@ export function PineDramaSection({ title, dramas, isLoading, error, onRetry }: P
           />
         ))}
       </div>
-    </section>
+    </ProtectedSection>
   );
 }

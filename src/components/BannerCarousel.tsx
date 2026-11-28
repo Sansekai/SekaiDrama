@@ -1,10 +1,15 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import type { ReelShortBanner } from "@/types/reelshort";
 import { optimizeBanner } from "@/lib/image-utils";
+import {
+  SafeRouteTrigger,
+  ProtectedCover,
+  ProtectedHeading,
+  DecoyShield,
+} from "./ProtectedElements";
 
 interface BannerCarouselProps {
   banners: ReelShortBanner[];
@@ -45,11 +50,14 @@ export function BannerCarousel({
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Banner Image */}
-      <Link href={`/detail/reelshort/${currentBanner.jump_param.book_id}`}>
-        <img
+      <SafeRouteTrigger
+        to={`/detail/reelshort/${currentBanner.jump_param.book_id}`}
+        className="block w-full h-full"
+      >
+        <ProtectedCover
           src={optimizeBanner(currentBanner.pic)}
-          alt={currentBanner.jump_param.book_title}
-          className="w-full h-full object-cover transition-transform duration-700"
+          lazy={false}
+          className="w-full h-full transition-transform duration-700"
         />
 
         {/* Gradient Overlay */}
@@ -60,16 +68,21 @@ export function BannerCarousel({
         <div className="absolute bottom-6 left-6 right-20 space-y-3">
           {/* Artistic Title */}
           {currentBanner.pic_artistic_word && (
-            <img
+            <ProtectedCover
               src={optimizeBanner(currentBanner.pic_artistic_word)}
-              alt=""
-              className="h-12 md:h-16 object-contain"
+              lazy={false}
+              contain
+              bgPosition="left center"
+              className="h-12 md:h-16 w-56 md:w-72"
             />
           )}
 
-          <h3 className="text-lg md:text-xl font-bold text-white line-clamp-1">
+          <ProtectedHeading
+            level={3}
+            className="text-lg md:text-xl font-bold text-white line-clamp-1"
+          >
             {currentBanner.jump_param.book_title}
-          </h3>
+          </ProtectedHeading>
 
           {/* Tags */}
           {currentBanner.jump_param.book_theme && (
@@ -106,7 +119,8 @@ export function BannerCarousel({
             {currentBanner.book_mark.text}
           </div>
         )}
-      </Link>
+        <DecoyShield seed={currentBanner.jump_param.book_title} />
+      </SafeRouteTrigger>
 
       {/* Navigation Arrows */}
       {banners.length > 1 && (

@@ -6,6 +6,7 @@ import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteFreeReelsSection } from "./InfiniteFreeReelsSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 // Helper to extract items from a module, handling special cases like 'recommend'
 function getModuleItems(module: FreeReelsModule): FreeReelsItem[] {
@@ -22,7 +23,7 @@ function getModuleItems(module: FreeReelsModule): FreeReelsItem[] {
 // Helper Component for Section Skeleton
 function SectionLoader({ count = 6, titleWidth = "w-48" }: { count?: number, titleWidth?: string }) {
   return (
-    <section className="space-y-4">
+    <ProtectedSection className="space-y-4">
       {/* Title Skeleton */}
       <div className={`h-7 md:h-8 ${titleWidth} bg-white/10 rounded-lg animate-pulse`} />
       
@@ -32,7 +33,7 @@ function SectionLoader({ count = 6, titleWidth = "w-48" }: { count?: number, tit
           <UnifiedMediaCardSkeleton key={i} />
         ))}
       </div>
-    </section>
+    </ProtectedSection>
   );
 }
 
@@ -90,11 +91,11 @@ export function FreeReelsHome() {
            const title = (module.module_name ? cleanTitle(module.module_name) : "") || "Rekomendasi Untukmu";
 
            return (
-            <section key={`home-module-${mIdx}`} className="space-y-4">
+            <ProtectedSection key={`home-module-${mIdx}`} className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display font-bold text-xl md:text-2xl text-foreground">
+                <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
                   {title}
-                </h2>
+                </ProtectedHeading>
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -109,7 +110,7 @@ export function FreeReelsHome() {
                   />
                 ))}
               </div>
-            </section>
+            </ProtectedSection>
            );
         })
       )}
@@ -119,11 +120,11 @@ export function FreeReelsHome() {
         <SectionLoader count={6} titleWidth="w-40" />
       ) : (
         animeData?.data?.items && animeData.data.items.length > 0 && (
-          <section className="space-y-4">
+          <ProtectedSection className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-bold text-xl md:text-2xl text-foreground">
+              <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
                 Anime
-              </h2>
+              </ProtectedHeading>
             </div>
             
             <div className="space-y-8">
@@ -137,9 +138,9 @@ export function FreeReelsHome() {
                 return (
                   <div key={`anime-module-${mIdx}`} className="space-y-4">
                     {module.module_name && cleanTitle(module.module_name) !== "" && (
-                      <h3 className="font-display font-semibold text-lg text-foreground/90">
+                      <ProtectedHeading level={3} className="font-display font-semibold text-lg text-foreground/90">
                         {cleanTitle(module.module_name)}
-                      </h3>
+                      </ProtectedHeading>
                     )}
 
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -158,7 +159,7 @@ export function FreeReelsHome() {
                 );
               })}
             </div>
-          </section>
+          </ProtectedSection>
         )
       )}
 

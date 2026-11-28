@@ -13,6 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
+import { SafeRouteTrigger } from "@/components/ProtectedElements";
+import { fetchJson } from "@/lib/fetcher";
 
 interface VideoItem {
   url: string;
@@ -35,34 +37,12 @@ interface DetailData {
   totalEpisodes: number;
 }
 
-import { decryptData } from "@/lib/crypto";
-
-// ... existing code
-
 async function fetchEpisode(bookId: string, episodeNumber: number): Promise<EpisodeData> {
-  const response = await fetch(`/api/reelshort/watch?bookId=${bookId}&episodeNumber=${episodeNumber}`);
-  if (!response.ok) {
-    const errorData = await response.json(); // May accept unencrypted error, but trying safeJson approach is better if available.
-                                             // However, since we standardized on encryptedResponse, we should expect encrypted error too.
-    throw new Error("Failed to fetch episode");
-  }
-  const json = await response.json();
-  if (json.data && typeof json.data === "string") {
-    return decryptData(json.data);
-  }
-  return json;
+  return fetchJson<EpisodeData>(`/api/reelshort/watch?bookId=${bookId}&episodeNumber=${episodeNumber}`);
 }
 
 async function fetchDetail(bookId: string): Promise<DetailData> {
-  const response = await fetch(`/api/reelshort/detail?bookId=${bookId}`);
-  if (!response.ok) {
-    throw new Error("Failed to fetch detail");
-  }
-  const json = await response.json();
-  if (json.data && typeof json.data === "string") {
-    return decryptData(json.data);
-  }
-  return json;
+  return fetchJson<DetailData>(`/api/reelshort/detail?bookId=${bookId}`);
 }
 
 export default function ReelShortWatchPage() {
@@ -217,13 +197,13 @@ export default function ReelShortWatchPage() {
 
         <div className="relative z-10 flex items-center justify-between h-full px-4 max-w-7xl mx-auto pointer-events-auto">
           {/* Header content... */}
-          <Link
-            href={`/detail/reelshort/${bookId}`}
+          <SafeRouteTrigger
+            to={`/detail/reelshort/${bookId}`}
             className="flex items-center gap-2 text-white/90 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10"
           >
             <ChevronLeft className="w-6 h-6" />
             <span className="text-primary font-bold hidden sm:inline shadow-black drop-shadow-md">SekaiDrama</span>
-          </Link>
+          </SafeRouteTrigger>
           
           <div className="text-center flex-1 px-4 min-w-0">
             <h1 className="text-white font-medium truncate text-sm sm:text-base drop-shadow-md">
@@ -297,12 +277,12 @@ export default function ReelShortWatchPage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm text-center p-4 z-20">
                 <AlertCircle className="w-12 h-12 text-yellow-500 mb-4" />
                 <p className="text-white text-lg font-medium mb-4">Episode ini terkunci</p>
-                <Link
-                  href={`/detail/reelshort/${bookId}`}
+                <SafeRouteTrigger
+                  to={`/detail/reelshort/${bookId}`}
                   className="px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-primary/90 transition-colors"
                 >
                   Kembali ke Detail
-                </Link>
+                </SafeRouteTrigger>
               </div>
             )}
 
@@ -311,6 +291,9 @@ export default function ReelShortWatchPage() {
               ref={videoRef}
               className="w-full h-full object-contain max-h-[100dvh]"
               controls
+              controlsList="nodownload noremoteplayback"
+              disablePictureInPicture
+              onContextMenu={(e) => e.preventDefault()}
               playsInline
               autoPlay
               onEnded={handleVideoEnded}

@@ -1,17 +1,19 @@
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
-import type { DramaNovaListResponse, DramaNovaPagedResponse, DramaNovaItem, DramaNovaDetailResponse, DramaNovaVideoOuterResponse } from "@/types/dramanova";
-import { decryptData } from "@/lib/crypto";
+import type {
+  DramaNovaListResponse,
+  DramaNovaPagedResponse,
+  DramaNovaDetailResponse,
+  DramaNovaVideoOuterResponse,
+} from "@/types/dramanova";
+import { fetchJson } from "@/lib/fetcher";
 
 // Fetch Drama 18+
 export function useDramaNovaDrama18() {
   return useQuery({
     queryKey: ["dramanova", "drama18"],
     queryFn: async () => {
-      const res = await fetch("/api/dramanova/drama18");
-      if (!res.ok) throw new Error("Gagal mengambil data Drama 18+");
-      const resJson = await res.json();
-      const data: DramaNovaListResponse = decryptData(resJson.data);
-      const items = data.data?.flatMap(category => category.recommendModules) || [];
+      const data = await fetchJson<DramaNovaListResponse>("/api/dramanova/drama18");
+      const items = data.data?.flatMap((category) => category.recommendModules) || [];
       const seen = new Set();
       return items.filter((item) => {
         if (seen.has(item.dramaId)) return false;
@@ -28,10 +30,7 @@ export function useDramaNovaKomik() {
   return useQuery({
     queryKey: ["dramanova", "komik"],
     queryFn: async () => {
-      const res = await fetch("/api/dramanova/komik");
-      if (!res.ok) throw new Error("Gagal mengambil data Komik");
-      const resJson = await res.json();
-      const data: DramaNovaPagedResponse = decryptData(resJson.data);
+      const data = await fetchJson<DramaNovaPagedResponse>("/api/dramanova/komik");
       return data.rows || [];
     },
     staleTime: 5 * 60 * 1000,
@@ -43,15 +42,10 @@ export function useInfiniteDramaNovaHome() {
   return useInfiniteQuery({
     queryKey: ["dramanova", "home"],
     queryFn: async ({ pageParam = 1 }: { pageParam: number }) => {
-      const res = await fetch(`/api/dramanova/home?page=${pageParam}`);
-      if (!res.ok) throw new Error("Gagal mengambil data home");
-      const resJson = await res.json();
-      const data: DramaNovaPagedResponse = decryptData(resJson.data);
-      return data;
+      return fetchJson<DramaNovaPagedResponse>(`/api/dramanova/home?page=${pageParam}`);
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
-      // Assuming 100 max pages as specified, or stop when no rows returned
       if (!lastPage.rows || lastPage.rows.length === 0 || allPages.length >= 100) return undefined;
       return allPages.length + 1;
     },
@@ -64,10 +58,9 @@ export function useDramaNovaSearch(query: string) {
     queryKey: ["dramanova", "search", query],
     queryFn: async () => {
       if (!query) return [];
-      const res = await fetch(`/api/dramanova/search?query=${encodeURIComponent(query)}`);
-      if (!res.ok) throw new Error("Gagal mengambil data search");
-      const resJson = await res.json();
-      const data: DramaNovaPagedResponse = decryptData(resJson.data);
+      const data = await fetchJson<DramaNovaPagedResponse>(
+        `/api/dramanova/search?query=${encodeURIComponent(query)}`
+      );
       return data.rows || [];
     },
     enabled: !!query,
@@ -81,10 +74,9 @@ export function useDramaNovaDetail(dramaId: string) {
     queryKey: ["dramanova", "detail", dramaId],
     queryFn: async () => {
       if (!dramaId) throw new Error("ID Drama tidak diberikan");
-      const res = await fetch(`/api/dramanova/detail?dramaId=${encodeURIComponent(dramaId)}`);
-      if (!res.ok) throw new Error("Gagal mengambil data detail");
-      const resJson = await res.json();
-      const responseBody: DramaNovaDetailResponse = decryptData(resJson.data);
+      const responseBody = await fetchJson<DramaNovaDetailResponse>(
+        `/api/dramanova/detail?dramaId=${encodeURIComponent(dramaId)}`
+      );
       return responseBody.data;
     },
     enabled: !!dramaId,
@@ -98,10 +90,9 @@ export function useDramaNovaVideo(fileId: string) {
     queryKey: ["dramanova", "video", fileId],
     queryFn: async () => {
       if (!fileId) throw new Error("File ID tidak diberikan");
-      const res = await fetch(`/api/dramanova/getvideo?fileId=${encodeURIComponent(fileId)}`);
-      if (!res.ok) throw new Error("Gagal mengambil data video");
-      const resJson = await res.json();
-      const responseBody: DramaNovaVideoOuterResponse = decryptData(resJson.data);
+      const responseBody = await fetchJson<DramaNovaVideoOuterResponse>(
+        `/api/dramanova/getvideo?fileId=${encodeURIComponent(fileId)}`
+      );
       return responseBody.Result;
     },
     enabled: !!fileId,

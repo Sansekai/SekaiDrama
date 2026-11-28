@@ -1,14 +1,14 @@
-
 "use client";
 
 import { useMeloloLatest, useMeloloTrending } from "@/hooks/useMelolo";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteMeloloSection } from "./InfiniteMeloloSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 function MeloloSectionSkeleton() {
   return (
-    <section className="space-y-4">
+    <ProtectedSection className="space-y-4">
       <div className="h-8 w-48 bg-muted/50 rounded animate-pulse" />
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
         {Array.from({ length: 8 }).map((_, i) => (
@@ -18,7 +18,7 @@ function MeloloSectionSkeleton() {
           </div>
         ))}
       </div>
-    </section>
+    </ProtectedSection>
   );
 }
 
@@ -56,11 +56,11 @@ export function MeloloHome() {
     <div className="space-y-8 animate-fade-in pb-12">
       {/* Trending Section */}
       {trendingData?.books && trendingData.books.length > 0 && (
-        <section>
+        <ProtectedSection>
           <div className="mb-4 flex items-center justify-between">
-             <h2 className="font-display font-bold text-xl md:text-2xl text-foreground">
+             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
                Sedang Hangat
-             </h2>
+             </ProtectedHeading>
           </div>
           
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -70,22 +70,22 @@ export function MeloloHome() {
                 title={book.book_name}
                 cover={book.thumb_url}
                 link={`/detail/melolo/${book.book_id}`}
-                episodes={book.serial_count || 0} 
+                episodes={book.episode_cnt || book.serial_count || 0} 
                 topLeftBadge={null}
                 index={index}
               />
             ))}
           </div>
-        </section>
+        </ProtectedSection>
       )}
 
       {/* Latest Section */}
       {latestData?.books && latestData.books.length > 0 && (
-        <section>
+        <ProtectedSection>
           <div className="mb-4 flex items-center justify-between">
-             <h2 className="font-display font-bold text-xl md:text-2xl text-foreground">
+             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
                Rilis Baru
-             </h2>
+             </ProtectedHeading>
           </div>
           
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -95,13 +95,13 @@ export function MeloloHome() {
                 title={book.book_name}
                 cover={book.thumb_url}
                 link={`/detail/melolo/${book.book_id}`}
-                episodes={book.serial_count || 0}
+                episodes={book.episode_cnt || book.serial_count || 0}
                 topLeftBadge={null}
                 index={index}
               />
             ))}
           </div>
-        </section>
+        </ProtectedSection>
       )}
 
       {/* Infinite Scroll Section */}

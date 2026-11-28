@@ -5,6 +5,7 @@ import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { InfiniteNetShortSection } from "./InfiniteNetShortSection";
+import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 // ... existing emoji stripper ...
 function stripEmoji(text: string): string {
@@ -64,11 +65,11 @@ export function NetShortHome() {
     <div className="space-y-10">
       {/* For You Section */}
       {forYouData?.data && forYouData.data.length > 0 && (
-        <section>
+        <ProtectedSection>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold font-display text-foreground">
+            <ProtectedHeading level={2} className="text-xl font-bold font-display text-foreground">
               Rekomendasi Untukmu
-            </h2>
+            </ProtectedHeading>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
             {forYouData.data.map((drama, index) => (
@@ -90,17 +91,17 @@ export function NetShortHome() {
               />
             ))}
           </div>
-        </section>
+        </ProtectedSection>
       )}
 
       {/* Theaters Sections */}
       {filteredGroups.map((group) => (
-        <section key={group.groupId}>
+        <ProtectedSection key={group.groupId}>
           {/* Section Header - removed "Lihat Semua" link */}
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold font-display text-foreground">
+            <ProtectedHeading level={2} className="text-xl font-bold font-display text-foreground">
               {stripEmoji(group.groupName)}
-            </h2>
+            </ProtectedHeading>
           </div>
 
           {/* Drama Grid */}
@@ -124,7 +125,7 @@ export function NetShortHome() {
               />
             ))}
           </div>
-        </section>
+        </ProtectedSection>
       ))}
 
       {/* Infinite Scroll Section */}

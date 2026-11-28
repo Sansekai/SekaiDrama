@@ -1,4 +1,3 @@
-
 import { type NextRequest } from "next/server";
 import { encryptedResponse, safeJson } from "@/lib/api-utils";
 import { extractMeloloBooks } from "../utils";
