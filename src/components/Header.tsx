@@ -32,45 +32,45 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [platformModalOpen, setPlatformModalOpen] = useState(false);
   const debouncedQuery = useDebounce(searchQuery, 300);
-  const normalizedQuery = debouncedQuery.trim();
+  const normalizedQuery = debouncedQuery.trim().replace(/\s+/g, " ");
 
   // Platform context
   const { isPineDrama, isDramaBox, isReelShort, isShortMax, isNetShort, isMelolo, isFreeReels, isDramaNova, isGoodShort, isFlickReels, platformInfo, platforms, setPlatform } = usePlatform();
 
   // Search based on platform
-  const { data: dramaBoxResults, isLoading: isSearchingDramaBox } = useSearchDramas(
+  const { data: dramaBoxResults, isLoading: isSearchingDramaBox, isError: isErrorDramaBox } = useSearchDramas(
     isDramaBox ? normalizedQuery : ""
   );
-  const { data: reelShortResults, isLoading: isSearchingReelShort } = useReelShortSearch(
+  const { data: reelShortResults, isLoading: isSearchingReelShort, isError: isErrorReelShort } = useReelShortSearch(
     isReelShort ? normalizedQuery : ""
   );
-  const { data: netShortResults, isLoading: isSearchingNetShort } = useNetShortSearch(
+  const { data: netShortResults, isLoading: isSearchingNetShort, isError: isErrorNetShort } = useNetShortSearch(
     isNetShort ? normalizedQuery : ""
   );
-  const { data: shortMaxResults, isLoading: isSearchingShortMax } = useShortMaxSearch(
+  const { data: shortMaxResults, isLoading: isSearchingShortMax, isError: isErrorShortMax } = useShortMaxSearch(
     isShortMax ? normalizedQuery : ""
   );
-  const { data: meloloResults, isLoading: isSearchingMelolo } = useMeloloSearch(
+  const { data: meloloResults, isLoading: isSearchingMelolo, isError: isErrorMelolo } = useMeloloSearch(
     isMelolo ? normalizedQuery : ""
   );
 
-  const { data: freeReelsResults, isLoading: isSearchingFreeReels } = useFreeReelsSearch(
+  const { data: freeReelsResults, isLoading: isSearchingFreeReels, isError: isErrorFreeReels } = useFreeReelsSearch(
     isFreeReels ? normalizedQuery : ""
   );
 
-  const { data: dramaNovaResults, isLoading: isSearchingDramaNova } = useDramaNovaSearch(
+  const { data: dramaNovaResults, isLoading: isSearchingDramaNova, isError: isErrorDramaNova } = useDramaNovaSearch(
     isDramaNova ? normalizedQuery : ""
   );
 
-  const { data: goodShortResults, isLoading: isSearchingGoodShort } = useGoodShortSearch(
+  const { data: goodShortResults, isLoading: isSearchingGoodShort, isError: isErrorGoodShort } = useGoodShortSearch(
     isGoodShort ? normalizedQuery : ""
   );
 
-  const { data: pineDramaResults, isLoading: isSearchingPineDrama } = usePineDramaSearch(
+  const { data: pineDramaResults, isLoading: isSearchingPineDrama, isError: isErrorPineDrama } = usePineDramaSearch(
     isPineDrama ? normalizedQuery : ""
   );
 
-  const { data: flickReelsResults, isLoading: isSearchingFlickReels } = useFlickReelsSearch(
+  const { data: flickReelsResults, isLoading: isSearchingFlickReels, isError: isErrorFlickReels } = useFlickReelsSearch(
     isFlickReels ? normalizedQuery : ""
   );
 
@@ -93,6 +93,26 @@ export function Header() {
                     : isGoodShort
                       ? isSearchingGoodShort
                       : isSearchingFlickReels;
+
+  const isSearchError = isPineDrama
+    ? isErrorPineDrama
+    : isDramaBox
+      ? isErrorDramaBox
+      : isReelShort
+        ? isErrorReelShort
+        : isShortMax
+          ? isErrorShortMax
+          : isNetShort
+            ? isErrorNetShort
+            : isMelolo
+              ? isErrorMelolo
+              : isFreeReels
+                ? isErrorFreeReels
+                : isDramaNova
+                  ? isErrorDramaNova
+                  : isGoodShort
+                    ? isErrorGoodShort
+                    : isErrorFlickReels;
 
   // Search results processing
   const searchResults = isPineDrama
@@ -622,7 +642,13 @@ export function Header() {
                   </div>
                 )}
 
-                {searchResults && searchResults.length === 0 && normalizedQuery && (
+                {!isSearching && isSearchError && normalizedQuery && (
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">Gagal mencari "{normalizedQuery}" di {platformInfo.name}. Silakan coba lagi.</p>
+                  </div>
+                )}
+
+                {!isSearching && !isSearchError && searchResults && searchResults.length === 0 && normalizedQuery && (
                   <div className="text-center py-12">
                     <p className="text-muted-foreground">Tidak ada hasil untuk "{normalizedQuery}" di {platformInfo.name}</p>
                   </div>

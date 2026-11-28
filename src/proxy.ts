@@ -82,7 +82,8 @@ export function proxy(request: NextRequest) {
 
   // Validate Origin header against request Host if provided
   const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const host = rawHost?.split(",")[0]?.trim();
   if (origin && host) {
     try {
       const originHost = new URL(origin).host;

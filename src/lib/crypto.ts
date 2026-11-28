@@ -60,6 +60,19 @@ export function decryptData<T>(input: string | EncryptedEnvelope): T {
   }
 }
 
+function canonicalizeSignTarget(pathWithQuery: string): string {
+  const withoutHash = pathWithQuery.split("#")[0];
+  const qIdx = withoutHash.indexOf("?");
+  if (qIdx === -1) return withoutHash;
+  const pathname = withoutHash.slice(0, qIdx);
+  const rawSearch = withoutHash.slice(qIdx + 1);
+  if (!rawSearch) return pathname;
+  const params = new URLSearchParams(rawSearch);
+  params.sort();
+  const qs = params.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
+
 export function createRequestSignature(pathWithQuery: string): {
   ts: string;
   nonce: string;
@@ -69,8 +82,9 @@ export function createRequestSignature(pathWithQuery: string): {
   const nonce =
     Math.random().toString(36).slice(2, 10) +
     Date.now().toString(36).slice(-4);
+  const canonical = canonicalizeSignTarget(pathWithQuery);
   const sig = CryptoJS.HmacSHA256(
-    `${pathWithQuery}|${ts}|${nonce}`,
+    `${canonical}|${ts}|${nonce}`,
     SIGN_KEY
   ).toString();
   return { ts, nonce, sig };
@@ -88,8 +102,9 @@ export function verifyRequestSignature(
     return false;
   }
 
+  const canonical = canonicalizeSignTarget(pathWithQuery);
   const expected = CryptoJS.HmacSHA256(
-    `${pathWithQuery}|${ts}|${nonce}`,
+    `${canonical}|${ts}|${nonce}`,
     SIGN_KEY
   ).toString();
 
