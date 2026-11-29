@@ -90,6 +90,20 @@ const translations = {
     footer: {
       apiUsed: "API yang digunakan:",
     },
+    donation: {
+      title: "Dukung Penambahan Platform Drama Lain!",
+      descriptionPrefix: "Donasi kamu sangat berarti untuk menambah platform drama lain dan membayar tagihan bulanan",
+      descriptionSuffix: "agar tetap aktif.",
+      chooseMethod: "Pilih Metode Donasi",
+      qrisHint: "Yuk, dukung kami dengan scan QRIS di atas!",
+      walletAddressLabel: "Alamat Wallet",
+      copyAddress: "Salin Alamat",
+      copied: "Tersalin!",
+      networkWarning: (network: string) =>
+        `Pastikan memilih jaringan ${network} saat mengirim USDT.`,
+      closeIn: (seconds: number) => `Tutup dalam ${seconds}s`,
+      continueWatching: "Lanjut Nonton",
+    },
   },
   en: {
     header: {
@@ -179,6 +193,20 @@ const translations = {
     },
     footer: {
       apiUsed: "API used:",
+    },
+    donation: {
+      title: "Support Adding More Drama Platforms!",
+      descriptionPrefix: "Your donation helps us add more drama platforms and pay the monthly server bills for",
+      descriptionSuffix: "to keep it active.",
+      chooseMethod: "Choose Donation Method",
+      qrisHint: "Support us by scanning the QRIS code above!",
+      walletAddressLabel: "Wallet Address",
+      copyAddress: "Copy Address",
+      copied: "Copied!",
+      networkWarning: (network: string) =>
+        `Please make sure to select the ${network} network when sending USDT.`,
+      closeIn: (seconds: number) => `Close in ${seconds}s`,
+      continueWatching: "Continue Watching",
     },
   },
 } as const;
