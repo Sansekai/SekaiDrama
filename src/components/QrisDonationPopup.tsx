@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Check, Copy, QrCode, Wallet } from "lucide-react";
+import { Check, Copy, Download, Heart, QrCode, ShieldCheck, Sparkles, Tv, Wallet, Zap } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ interface CryptoOption {
   label: string;
   networkName: string;
   address: string;
+  feeTag?: string;
 }
 
 const CRYPTO_OPTIONS: CryptoOption[] = [
@@ -22,12 +23,14 @@ const CRYPTO_OPTIONS: CryptoOption[] = [
     label: "USDT (BEP20)",
     networkName: "BEP20 (BNB Smart Chain)",
     address: "0x12eeeda6a39b6c29bbf43229f70c94e018cdb085",
+    feeTag: "Low Fee",
   },
   {
     id: "trc20",
     label: "USDT (TRC20)",
     networkName: "TRC20 (TRON)",
     address: "TNaZb1R31sJzdR63916zY4wX2HoCtDmzsD",
+    feeTag: "Popular",
   },
   {
     id: "erc20",
@@ -55,10 +58,8 @@ export default function QrisDonationPopup() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Show popup immediately when component mounts
     setIsVisible(true);
 
-    // Countdown logic
     const timer = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
@@ -72,7 +73,6 @@ export default function QrisDonationPopup() {
     return () => clearInterval(timer);
   }, []);
 
-  // Follow language change until user manually clicks a specific tab
   useEffect(() => {
     if (!hasUserSelectedTab) {
       setSelectedOption(language === "en" ? "bep20" : "qris");
@@ -110,145 +110,227 @@ export default function QrisDonationPopup() {
   const activeCrypto = CRYPTO_OPTIONS.find((opt) => opt.id === selectedOption);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-      <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-sm max-h-[92dvh] overflow-y-auto flex flex-col items-center p-6 border border-zinc-200 dark:border-zinc-800 animate-in zoom-in-95 duration-500">
-        {/* Header content */}
-        <div className="text-center space-y-2 mb-5">
-          <h2 className="text-2xl font-black bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            {t.donation.title}
-          </h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed">
-            {t.donation.descriptionPrefix}{" "}
-            <b>https://drama.sansekai.my.id (SekaiDrama)</b>{" "}
-            {t.donation.descriptionSuffix}
-          </p>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-300">
+      <div className="relative w-full max-w-[410px] max-h-[92dvh] overflow-y-auto rounded-3xl bg-zinc-900 border border-white/10 shadow-[0_20px_70px_-15px_rgba(168,85,247,0.45)] animate-in zoom-in-95 duration-500">
+        {/* Top Accent Gradient Line */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
 
-        {/* 4 Payment Method Options */}
-        <div className="w-full mb-4 space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 text-center">
-            {t.donation.chooseMethod}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {DONATION_TABS.map((tab) => {
-              const isActive = selectedOption === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedOption(tab.id);
-                    setHasUserSelectedTab(true);
-                    setCopiedId(null);
-                  }}
-                  className={cn(
-                    "flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all",
-                    isActive
-                      ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent shadow-md"
-                      : "bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-200/80 dark:hover:bg-zinc-800"
-                  )}
-                >
-                  {tab.id === "qris" ? (
-                    <QrCode className="w-3.5 h-3.5 flex-shrink-0" />
-                  ) : (
-                    <Wallet className="w-3.5 h-3.5 flex-shrink-0" />
-                  )}
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {/* Subtle Top Glow */}
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 rounded-full bg-purple-600/20 blur-3xl" />
 
-        {/* Selected Option Content */}
-        {selectedOption === "qris" ? (
-          <>
-            <div className="relative w-52 h-52 sm:w-56 sm:h-56 rounded-2xl overflow-hidden shadow-lg border-4 border-white dark:border-zinc-800 transition-transform hover:scale-105 duration-300 bg-white">
-              <Image
-                src="/qris.jpg"
-                alt="QRIS Donation"
-                fill
-                className="object-cover"
-                priority
-              />
+        <div className="relative p-5 sm:p-6 space-y-4">
+          {/* Header Badge + Copy */}
+          <div className="text-center space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-300 text-[11px] font-semibold">
+              <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 animate-pulse" />
+              <span>{t.donation.badge}</span>
             </div>
 
-            <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400 font-medium text-center">
-              {t.donation.qrisHint}
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold leading-tight bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              {t.donation.title}
+            </h2>
+
+            <p className="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+              {t.donation.descriptionPrefix}{" "}
+              <span className="font-semibold text-white">SekaiDrama</span>
+              {t.donation.descriptionSuffix}
             </p>
-          </>
-        ) : activeCrypto ? (
-          <div className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                {activeCrypto.label}
+
+            {/* Value Highlights */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-300 font-medium">
+                <Sparkles className="w-3 h-3 text-purple-400" />
+                {t.donation.perkAdFree}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/20">
-                {activeCrypto.networkName}
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-300 font-medium">
+                <Zap className="w-3 h-3 text-amber-400" />
+                {t.donation.perkFast}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-300 font-medium">
+                <Tv className="w-3 h-3 text-sky-400" />
+                {t.donation.perkPlatforms}
               </span>
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                {t.donation.walletAddressLabel}
-              </p>
-              <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono text-xs break-all select-all text-zinc-800 dark:text-zinc-100 leading-relaxed">
-                {activeCrypto.address}
+          {/* 4 Payment Method Selector */}
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 text-center">
+              {t.donation.chooseMethod}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {DONATION_TABS.map((tab) => {
+                const isActive = selectedOption === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedOption(tab.id);
+                      setHasUserSelectedTab(true);
+                      setCopiedId(null);
+                    }}
+                    className={cn(
+                      "flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200",
+                      isActive
+                        ? "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white border-transparent shadow-lg shadow-purple-500/25 scale-[1.01]"
+                        : "bg-zinc-800/80 text-zinc-300 border-white/10 hover:bg-zinc-800 hover:text-white"
+                    )}
+                  >
+                    {tab.id === "qris" ? (
+                      <QrCode className="w-3.5 h-3.5 flex-shrink-0" />
+                    ) : (
+                      <Wallet className="w-3.5 h-3.5 flex-shrink-0" />
+                    )}
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Active Payment Panel */}
+          {selectedOption === "qris" ? (
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 flex flex-col items-center space-y-3">
+              {/* Strict square non-shrinking QRIS frame */}
+              <div className="shrink-0 w-48 h-48 sm:w-52 sm:h-52 aspect-square rounded-2xl bg-white p-2.5 shadow-xl ring-1 ring-black/5">
+                <div className="relative w-full h-full">
+                  <Image
+                    src="/qris.jpg"
+                    alt="QRIS Donation"
+                    fill
+                    className="object-contain"
+                    sizes="208px"
+                    priority
+                  />
+                </div>
+              </div>
+
+              <div className="text-center space-y-1">
+                <p className="text-xs font-semibold text-zinc-200">
+                  {t.donation.qrisHint}
+                </p>
+                <p className="text-[11px] text-zinc-400">
+                  {t.donation.qrisSupportNote}
+                </p>
+              </div>
+
+              <a
+                href="/qris.jpg"
+                download="SekaiDrama-QRIS.jpg"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-zinc-200 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{t.donation.saveQris}</span>
+              </a>
+            </div>
+          ) : activeCrypto ? (
+            <div className="rounded-2xl border border-white/10 bg-zinc-950/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    ₮
+                  </span>
+                  <span className="text-xs font-bold text-white whitespace-nowrap">
+                    {activeCrypto.label}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {activeCrypto.feeTag && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 whitespace-nowrap">
+                      {activeCrypto.feeTag}
+                    </span>
+                  )}
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/25 whitespace-nowrap">
+                    {activeCrypto.networkName}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-medium text-zinc-400">
+                  {t.donation.walletAddressLabel}
+                </p>
+                <div className="p-3 rounded-xl bg-zinc-900 border border-white/10 font-mono text-xs break-all select-all text-zinc-100 leading-relaxed">
+                  {activeCrypto.address}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleCopy(activeCrypto)}
+                className={cn(
+                  "w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border",
+                  copiedId === activeCrypto.id
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                    : "bg-white/10 hover:bg-white/15 text-white border-white/15"
+                )}
+              >
+                {copiedId === activeCrypto.id ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>{t.donation.copied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>{t.donation.copyAddress}</span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-400 text-center leading-snug">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                <span>{t.donation.networkWarning(activeCrypto.networkName)}</span>
               </div>
             </div>
+          ) : null}
 
+          {/* Close Button / Countdown */}
+          <div className="space-y-2 pt-1">
             <button
-              type="button"
-              onClick={() => handleCopy(activeCrypto)}
+              onClick={() => setIsVisible(false)}
+              disabled={countdown > 0}
               className={cn(
-                "w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border",
-                copiedId === activeCrypto.id
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                  : "bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300/80 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700"
+                "w-full py-3 px-4 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2",
+                countdown > 0
+                  ? "bg-zinc-800 text-zinc-400 cursor-not-allowed border border-white/5"
+                  : "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:brightness-110 text-white shadow-lg shadow-purple-500/30 hover:-translate-y-0.5"
               )}
             >
-              {copiedId === activeCrypto.id ? (
+              {countdown > 0 ? (
                 <>
-                  <Check className="w-4 h-4" />
-                  <span>{t.donation.copied}</span>
+                  <svg
+                    className="animate-spin h-4 w-4 text-zinc-400"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                  <span>{t.donation.closeIn(countdown)}</span>
                 </>
               ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>{t.donation.copyAddress}</span>
-                </>
+                t.donation.continueWatching
               )}
             </button>
 
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 text-center leading-snug">
-              {t.donation.networkWarning(activeCrypto.networkName)}
+            <p className="text-[11px] text-center text-zinc-500">
+              {t.donation.thankYouNote}
             </p>
           </div>
-        ) : null}
-
-        {/* Close Button / Countdown */}
-        <div className="mt-6 w-full">
-          <button
-            onClick={() => setIsVisible(false)}
-            disabled={countdown > 0}
-            className={`w-full py-3 px-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
-              countdown > 0
-                ? "bg-zinc-200 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
-                : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-xl hover:shadow-2xl hover:-translate-y-1"
-            }`}
-          >
-            {countdown > 0 ? (
-              <>
-                <svg className="animate-spin h-5 w-5 text-zinc-400 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                {t.donation.closeIn(countdown)}
-              </>
-            ) : (
-              t.donation.continueWatching
-            )}
-          </button>
         </div>
       </div>
     </div>
