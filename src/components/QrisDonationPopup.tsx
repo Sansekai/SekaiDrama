@@ -50,7 +50,7 @@ export default function QrisDonationPopup() {
   const t = getTranslations(displayLanguage);
 
   const [isVisible, setIsVisible] = useState(false);
-  const [countdown, setCountdown] = useState(10);
+  const [countdown, setCountdown] = useState(30);
   const [selectedOption, setSelectedOption] = useState<DonationOptionId>(() =>
     language === "en" ? "bep20" : "qris"
   );
