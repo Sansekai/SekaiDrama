@@ -1,6 +1,17 @@
 import { NextResponse } from "next/server";
 import { encryptPayload } from "@/lib/crypto";
 
+export type SupportedLanguage = "id" | "en";
+
+export function normalizeLanguage(lang?: string | null): SupportedLanguage {
+  return lang === "en" ? "en" : "id";
+}
+
+export function getRequestLanguage(request: Request | { nextUrl: URL }): SupportedLanguage {
+  const url = "nextUrl" in request ? request.nextUrl : new URL(request.url);
+  return normalizeLanguage(url.searchParams.get("lang"));
+}
+
 export async function safeJson<T>(response: Response): Promise<T> {
   const text = await response.text();
   if (!text || !text.trim()) {

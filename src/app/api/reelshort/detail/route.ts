@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { NextRequest, NextResponse } from "next/server";
 
 const UPSTREAM_API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api") + "/reelshort";
@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const bookId = searchParams.get("bookId");
+    const lang = getRequestLanguage(request);
 
     if (!bookId) {
       return encryptedResponse(
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     const response = await fetch(
-      `${UPSTREAM_API}/details?bookId=${encodeURIComponent(bookId)}`,
+      `${UPSTREAM_API}/details?bookId=${encodeURIComponent(bookId)}&lang=${lang}`,
       {
         cache: 'no-store',
       }

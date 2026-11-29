@@ -14,10 +14,14 @@ import { FlickReelsHome } from "@/components/FlickReelsHome";
 import { PineDramaHome } from "@/components/PineDramaHome";
 import { useLatestDramas, useTrendingDramas, useDubindoDramas } from "@/hooks/useDramas";
 import { usePlatform } from "@/hooks/usePlatform";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { InfiniteDramaSection } from "@/components/InfiniteDramaSection";
 
 export default function HomeContent() {
   const { isPineDrama, isDramaBox, isReelShort, isShortMax, isNetShort, isMelolo, isFreeReels, isDramaNova, isGoodShort, isFlickReels } = usePlatform();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   // Fetch data for all DramaBox sections
   // const { data: popularDramas, isLoading: loadingPopular, error: errorPopular, refetch: refetchPopular } = useForYouDramas(); // REMOVED as requested (replaced by infinite scroll)
@@ -39,21 +43,21 @@ export default function HomeContent() {
       {isDramaBox && (
         <div className="container mx-auto px-4 py-6 space-y-8">
           <DramaSection
-            title="Terbaru"
+            title={t.home.latest}
             dramas={latestDramas}
             isLoading={loadingLatest}
             error={!!errorLatest}
             onRetry={() => refetchLatest()}
           />
           <DramaSection
-            title="Terpopuler"
+            title={t.home.popular}
             dramas={trendingDramas}
             isLoading={loadingTrending}
             error={!!errorTrending}
             onRetry={() => refetchTrending()}
           />
           <DramaSection
-            title="Dubindo"
+            title={t.home.dubbed}
             dramas={dubindoDramas}
             isLoading={loadingDubindo}
             error={!!errorDubindo}
@@ -61,7 +65,7 @@ export default function HomeContent() {
           />
 
           {/* Infinite Scroll Section */}
-          <InfiniteDramaSection title="Lainnya" />
+          <InfiniteDramaSection title={t.home.more} />
         </div>
       )}
 

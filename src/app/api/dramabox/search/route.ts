@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -7,6 +7,7 @@ const UPSTREAM_API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sanse
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = normalizeSearchQuery(searchParams.get("query") || "");
+  const lang = getRequestLanguage(request);
 
   if (!query) {
     return encryptedResponse([]);
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
       query,
       async (q) => {
         const response = await fetch(
-          `${UPSTREAM_API}/search?query=${encodeURIComponent(q)}`,
+          `${UPSTREAM_API}/search?query=${encodeURIComponent(q)}&lang=${lang}`,
           { cache: "no-store" }
         );
         if (!response.ok) {

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { encryptedResponse, safeJson } from "@/lib/api-utils";
+import { encryptedResponse, safeJson, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = normalizeSearchQuery(searchParams.get("query") || "");
+  const lang = getRequestLanguage(request);
 
   if (!query) {
     return NextResponse.json({ error: "Query parameter is required" }, { status: 400 });
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
       query,
       async (q) => {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api"}/freereels/search?query=${encodeURIComponent(q)}`,
+          `${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api"}/freereels/search?query=${encodeURIComponent(q)}&lang=${lang}`,
           {
             method: "GET",
             headers: {

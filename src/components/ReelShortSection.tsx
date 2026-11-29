@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import { Play, Flame } from "lucide-react";
 import { useReelShortHomepage } from "@/hooks/useReelShort";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { BannerCarousel } from "./BannerCarousel";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
@@ -12,13 +14,19 @@ import type { ReelShortBook, ReelShortBanner } from "@/types/reelshort";
 
 export function ReelShortSection() {
   const { data, isLoading, error, refetch } = useReelShortHomepage();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   // Group content by sections
   const sections = useMemo(() => {
     if (!data?.data?.lists) return { banners: [], bookGroups: [] };
 
     const tabs = data.data.tab_list || [];
-    const popularTab = tabs.find((t) => t.tab_name === "POPULER") || tabs[0];
+    const popularTab =
+      tabs.find((tab) => {
+        const name = tab.tab_name?.toUpperCase();
+        return name === "POPULER" || name === "POPULAR";
+      }) || tabs[0];
     
     if (!popularTab) return { banners: [], bookGroups: [] };
 
@@ -32,20 +40,25 @@ export function ReelShortSection() {
         banners.push(...list.banners);
       }
       if (list.books && list.books.length > 0) {
-        const sectionNames = ["Populer", "Terbaru", "Trending", "Untuk Kamu"];
+        const sectionNames = [
+          t.home.reelshortPopular,
+          t.home.latest,
+          t.home.trending,
+          t.home.forYou,
+        ];
         const title = sectionNames[index] || `Section ${index + 1}`;
         bookGroups.push({ title, books: list.books });
       }
     });
 
     return { banners, bookGroups };
-  }, [data]);
+  }, [data, t]);
 
   if (error) {
     return (
       <UnifiedErrorDisplay 
-        title="Gagal Memuat ReelShort"
-        message="Terjadi kesalahan saat mengambil data dari server."
+        title={t.home.loadReelShortFailed}
+        message={t.home.serverFetchError}
         onRetry={() => refetch()}
       />
     );
@@ -104,7 +117,7 @@ export function ReelShortSection() {
       ))}
 
       {/* Infinite Scroll Section */}
-      <InfiniteReelShortSection title="Lainnya" />
+      <InfiniteReelShortSection title={t.home.more} />
 
     </div>
   );

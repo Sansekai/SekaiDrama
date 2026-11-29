@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useReelShortDetail, useReelShortWatch } from "@/hooks/useReelShort";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, AlertCircle, List, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -14,42 +16,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getWatchSession, updateWatchSession } from "@/lib/watch-session";
 import { SafeRouteTrigger } from "@/components/ProtectedElements";
-import { fetchJson } from "@/lib/fetcher";
-
-interface VideoItem {
-  url: string;
-  encode: string;
-  quality: number;
-  bitrate: string;
-}
-
-interface EpisodeData {
-  success: boolean;
-  isLocked: boolean;
-  videoList: VideoItem[];
-}
-
-interface DetailData {
-  success: boolean;
-  bookId: string;
-  title: string;
-  cover: string;
-  totalEpisodes: number;
-}
-
-async function fetchEpisode(bookId: string, episodeNumber: number): Promise<EpisodeData> {
-  return fetchJson<EpisodeData>(`/api/reelshort/watch?bookId=${bookId}&episodeNumber=${episodeNumber}`);
-}
-
-async function fetchDetail(bookId: string): Promise<DetailData> {
-  return fetchJson<DetailData>(`/api/reelshort/detail?bookId=${bookId}`);
-}
 
 export default function ReelShortWatchPage() {
   const params = useParams<{ bookId: string }>();
   const searchParams = useSearchParams();
   const bookId = params.bookId;
   const router = useRouter();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   
   const [currentEpisode, setCurrentEpisode] = useState(1);
   const [currentToken, setCurrentToken] = useState("");
@@ -77,18 +51,10 @@ export default function ReelShortWatchPage() {
   }, [searchParams, bookId, router]);
 
   // Fetch detail for title and episode count
-  const { data: detailData } = useQuery({
-    queryKey: ["reelshort", "detail", bookId],
-    queryFn: () => fetchDetail(bookId || ""),
-    enabled: !!bookId,
-  });
+  const { data: detailData } = useReelShortDetail(bookId || "");
 
   // Fetch episode video
-  const { data: episodeData, isLoading, error } = useQuery({
-    queryKey: ["reelshort", "episode", bookId, currentEpisode],
-    queryFn: () => fetchEpisode(bookId || "", currentEpisode),
-    enabled: !!bookId && currentEpisode > 0,
-  });
+  const { data: episodeData, isLoading, error } = useReelShortWatch(bookId || "", currentEpisode);
 
   // Get available quality options
   const qualityOptions = useMemo(() => {
@@ -263,12 +229,12 @@ export default function ReelShortWatchPage() {
             {error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 z-20">
                 <AlertCircle className="w-10 h-10 text-destructive mb-4" />
-                <p className="text-white mb-4">Gagal memuat video</p>
+                <p className="text-white mb-4">{t.watch.loadVideoFailed}</p>
                 <button
                   onClick={() => router.refresh()}
                   className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
                 >
-                  Coba Lagi
+                  {t.watch.tryAgain}
                 </button>
               </div>
             )}
@@ -276,12 +242,12 @@ export default function ReelShortWatchPage() {
             {episodeData?.isLocked && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm text-center p-4 z-20">
                 <AlertCircle className="w-12 h-12 text-yellow-500 mb-4" />
-                <p className="text-white text-lg font-medium mb-4">Episode ini terkunci</p>
+                <p className="text-white text-lg font-medium mb-4">{t.watch.episodeLockedInline}</p>
                 <SafeRouteTrigger
                   to={`/detail/reelshort/${bookId}`}
                   className="px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-primary/90 transition-colors"
                 >
-                  Kembali ke Detail
+                  {t.watch.backToDetail}
                 </SafeRouteTrigger>
               </div>
             )}
@@ -337,7 +303,7 @@ export default function ReelShortWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">
                   Total {totalEpisodes}
                 </span>

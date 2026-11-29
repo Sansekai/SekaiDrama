@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { encryptedResponse } from "@/lib/api-utils";
+import { encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 
 const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
@@ -7,6 +7,7 @@ const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansek
 export async function GET(req: NextRequest) {
   try {
     const query = normalizeSearchQuery(req.nextUrl.searchParams.get("query") || "");
+    const lang = getRequestLanguage(req);
 
     if (!query) {
       return encryptedResponse({ results: [] });
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
       query,
       async (q) => {
         const res = await fetch(
-          `${UPSTREAM_API}/pinedrama/search?query=${encodeURIComponent(q)}`,
+          `${UPSTREAM_API}/pinedrama/search?query=${encodeURIComponent(q)}&lang=${lang}`,
           {
             cache: "no-store",
             headers: {

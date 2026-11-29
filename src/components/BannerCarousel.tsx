@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import type { ReelShortBanner } from "@/types/reelshort";
 import { optimizeBanner } from "@/lib/image-utils";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import {
   SafeRouteTrigger,
   ProtectedCover,
@@ -22,6 +24,8 @@ export function BannerCarousel({
 }: BannerCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % banners.length);
@@ -102,7 +106,7 @@ export function BannerCarousel({
           {currentBanner.play_button === 1 && (
             <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors">
               <Play className="w-4 h-4 fill-current" />
-              Tonton
+              {t.banner.watch}
             </button>
           )}
         </div>

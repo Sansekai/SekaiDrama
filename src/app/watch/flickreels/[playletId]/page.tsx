@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useFlickReelsEpisode, useFlickReelsDetail } from "@/hooks/useFlickReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, AlertCircle, List } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -14,6 +16,8 @@ export default function FlickReelsWatchPage() {
   const searchParams = useSearchParams();
   const playletId = params.playletId;
   const router = useRouter();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   const urlToken = searchParams.get("t") || "";
   const [currentToken, setCurrentToken] = useState(urlToken);
@@ -112,8 +116,8 @@ export default function FlickReelsWatchPage() {
           {error && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 z-20">
               <AlertCircle className="w-10 h-10 text-destructive mb-4" />
-              <p className="text-white mb-4">Gagal memuat video</p>
-              <button onClick={() => router.refresh()} className="px-4 py-2 bg-primary text-white rounded-lg text-sm">Coba Lagi</button>
+              <p className="text-white mb-4">{t.watch.loadVideoFailed}</p>
+              <button onClick={() => router.refresh()} className="px-4 py-2 bg-primary text-white rounded-lg text-sm">{t.watch.tryAgain}</button>
             </div>
           )}
           <video ref={videoRef} className="w-full h-full object-contain max-h-[100dvh]" controls controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} playsInline autoPlay crossOrigin="anonymous" {...({ disableRemotePlayback: true, referrerPolicy: "no-referrer" } as any)} onEnded={handleVideoEnded} />
@@ -138,7 +142,7 @@ export default function FlickReelsWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">Total {totalEpisodes}</span>
               </div>
               <button onClick={() => setShowEpisodeList(false)} className="p-1 text-white/70 hover:text-white">

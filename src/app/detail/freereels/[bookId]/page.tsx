@@ -2,6 +2,8 @@
 "use client";
 
 import { useFreeReelsDetail } from "@/hooks/useFreeReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { useParams, useRouter } from "next/navigation";
 import { Play, ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -15,6 +17,8 @@ export default function FreeReelsDetailPage() {
   const params = useParams();
   const router = useRouter();
   const bookId = params.bookId as string;
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   const { data, isLoading, error, refetch } = useFreeReelsDetail(bookId);
 
@@ -27,8 +31,8 @@ export default function FreeReelsDetailPage() {
     return (
       <div className="min-h-screen pt-24 px-4">
         <UnifiedErrorDisplay 
-          title="Gagal Memuat Drama"
-          message={error ? "Drama tidak ditemukan atau terjadi kesalahan server." : "Data tidak tersedia."}
+          title={t.detail.loadDramaFailed}
+          message={error ? t.detail.serverErrorOrNotFound : t.detail.dataUnavailable}
           onRetry={() => refetch()} 
         />
       </div>
@@ -62,7 +66,7 @@ export default function FreeReelsDetailPage() {
             className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ChevronLeft className="w-5 h-5" />
-            <span>Kembali</span>
+            <span>{t.detail.back}</span>
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
@@ -83,7 +87,7 @@ export default function FreeReelsDetailPage() {
                   className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg"
                 >
                   <Play className="w-5 h-5 fill-current" />
-                  Tonton Sekarang
+                  {t.detail.watchNow}
                 </button>
               </div>
             </div>
@@ -119,10 +123,10 @@ export default function FreeReelsDetailPage() {
               {/* Description */}
               <div className="glass rounded-xl p-4">
                 <h3 className="font-semibold text-foreground mb-2">
-                  Sinopsis
+                  {t.detail.synopsis}
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  {drama.desc || "Tidak ada deskripsi."}
+                  {drama.desc || t.detail.noDescription}
                 </p>
               </div>
 
@@ -136,7 +140,7 @@ export default function FreeReelsDetailPage() {
                   style={{ background: "var(--gradient-primary)" }}
               >
                   <Play className="w-5 h-5 fill-current" />
-                  Mulai Menonton
+                  {t.detail.startWatching}
               </button>
             </div>
           </div>

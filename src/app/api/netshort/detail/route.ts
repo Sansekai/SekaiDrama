@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { NextRequest, NextResponse } from "next/server";
 
 const UPSTREAM_API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api") + "/netshort";
@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const shortPlayId = searchParams.get("shortPlayId");
+    const lang = getRequestLanguage(request);
 
     if (!shortPlayId) {
       return encryptedResponse(
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Updated: use /detail endpoint instead of /allepisode (API update 2026-09)
-    const response = await fetch(`${UPSTREAM_API}/detail?shortPlayId=${shortPlayId}`, {
+    const response = await fetch(`${UPSTREAM_API}/detail?shortPlayId=${shortPlayId}&lang=${lang}`, {
       cache: 'no-store',
     });
 

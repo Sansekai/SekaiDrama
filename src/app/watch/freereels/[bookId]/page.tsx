@@ -3,6 +3,8 @@
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useFreeReelsDetail } from "@/hooks/useFreeReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, List, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,8 @@ export default function FreeReelsWatchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const bookId = params.bookId as string;
+  const { language, displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   
   // Read token from URL query param ?t=
   const urlToken = searchParams.get("t") || "";
@@ -162,13 +166,27 @@ export default function FreeReelsWatchPage() {
       const video = videoRef.current;
       if (!video) return;
 
+      const isNativeAudio = currentEpisodeData?.originalAudioLanguage
+        ? language === "en"
+          ? currentEpisodeData.originalAudioLanguage.toLowerCase().startsWith("en")
+          : currentEpisodeData.originalAudioLanguage === "id-ID"
+        : false;
+      const trackLabel = language === "en" ? "English" : "Indonesia";
+      const trackSrclang = language === "en" ? "en" : "id";
+
       // Helper to inject track safely
       const injectTrack = () => {
-          if (!proxiedSubtitleUrl || currentEpisodeData?.originalAudioLanguage === 'id-ID') return;
+          if (!proxiedSubtitleUrl || isNativeAudio) return;
 
           // Check if already exists
           const tracks = Array.from(video.getElementsByTagName('track'));
-          const existing = tracks.find(t => t.label === 'Indonesia' && t.srclang === 'id');
+          const existing = tracks.find(t => t.label === trackLabel && t.srclang === trackSrclang);
+
+          for (const tEl of tracks) {
+              if (tEl !== existing) {
+                  video.removeChild(tEl);
+              }
+          }
           
           // Use URL as specific identifier to ensure we have the RIGHT track
           if (existing) {
@@ -182,8 +200,8 @@ export default function FreeReelsWatchPage() {
 
           const track = document.createElement('track');
           track.kind = 'subtitles';
-          track.label = 'Indonesia';
-          track.srclang = 'id';
+          track.label = trackLabel;
+          track.srclang = trackSrclang;
           track.default = true;
           track.src = proxiedSubtitleUrl;
           
@@ -198,9 +216,9 @@ export default function FreeReelsWatchPage() {
       // Helper to Enforce Visibility
       const enforce = () => {
           const tracks = Array.from(video.textTracks);
-          const indo = tracks.find(t => t.label === 'Indonesia' || t.language === 'id');
-          if (indo && indo.mode !== 'showing') {
-              indo.mode = 'showing';
+          const preferred = tracks.find(t => t.label === trackLabel || t.language === trackSrclang);
+          if (preferred && preferred.mode !== 'showing') {
+              preferred.mode = 'showing';
               // console.log("Enforced showing");
           }
       };
@@ -256,7 +274,7 @@ export default function FreeReelsWatchPage() {
              if (current) video.removeChild(current);
           } catch(e) {}
       };
-  }, [proxiedSubtitleUrl, currentVideoUrl, videoQuality, currentEpisodeData?.originalAudioLanguage]); // Deps ensure runs on change
+  }, [proxiedSubtitleUrl, currentVideoUrl, videoQuality, currentEpisodeData?.originalAudioLanguage, language]); // Deps ensure runs on change
 
   // Navigation Handler
   const handleEpisodeChange = (index: number) => {
@@ -287,8 +305,8 @@ export default function FreeReelsWatchPage() {
       <div className="fixed inset-0 bg-black flex flex-col items-center justify-center space-y-4">
         <Loader2 className="w-12 h-12 animate-spin text-primary" />
         <div className="text-center space-y-2">
-            <h3 className="text-white font-medium text-lg">Memuat video...</h3>
-            <p className="text-white/60 text-sm">Mohon tunggu sebentar...</p>
+            <h3 className="text-white font-medium text-lg">{t.watch.loadingVideo}</h3>
+            <p className="text-white/60 text-sm">{t.watch.pleaseWait}</p>
         </div>
       </div>
     );
@@ -298,9 +316,9 @@ export default function FreeReelsWatchPage() {
     return (
       <div className="fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
         <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-        <h2 className="text-2xl font-bold text-white mb-4">Video tidak ditemukan</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">{t.watch.videoNotFound}</h2>
         <Link href="/" className="text-primary hover:underline">
-          Kembali ke beranda
+          {t.watch.backToHome}
         </Link>
       </div>
     );
@@ -383,7 +401,7 @@ export default function FreeReelsWatchPage() {
               </video>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center z-20 flex-col gap-4">
-                 <p className="text-white/60">URL Video tidak ditemukan</p>
+                 <p className="text-white/60">{t.watch.videoUrlNotFound}</p>
               </div>
             )}
          </div>
@@ -424,7 +442,7 @@ export default function FreeReelsWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">
                   Total {totalEpisodes}
                 </span>

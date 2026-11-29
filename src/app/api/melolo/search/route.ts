@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { encryptedResponse, safeJson } from "@/lib/api-utils";
+import { encryptedResponse, safeJson, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 import { extractMeloloBooks } from "../utils";
 
@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = normalizeSearchQuery(searchParams.get("query") || "");
+  const lang = getRequestLanguage(request);
 
   if (!query) {
     return encryptedResponse({ error: "Query parameter is required" }, 400);
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
       query,
       async (q) => {
         const response = await fetch(
-          `${baseUrl}/melolo/search?query=${encodeURIComponent(q)}`,
+          `${baseUrl}/melolo/search?query=${encodeURIComponent(q)}&lang=${lang}`,
           { cache: "no-store" }
         );
         if (!response.ok) {

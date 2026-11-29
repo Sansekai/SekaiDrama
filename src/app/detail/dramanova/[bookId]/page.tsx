@@ -2,6 +2,8 @@
 
 import { UnifiedErrorDisplay } from "@/components/UnifiedErrorDisplay";
 import { useDramaNovaDetail } from "@/hooks/useDramaNova";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Play, ChevronLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { createWatchToken } from "@/lib/watch-session";
@@ -14,6 +16,8 @@ export default function DramaNovaDetailPage() {
   const params = useParams<{ bookId: string }>();
   const router = useRouter();
   const { data: drama, isLoading, error } = useDramaNovaDetail(params.bookId || "");
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   if (isLoading) {
     return <DetailSkeleton />;
@@ -23,10 +27,10 @@ export default function DramaNovaDetailPage() {
     return (
       <div className="min-h-screen pt-24 px-4">
         <UnifiedErrorDisplay 
-          title="Drama tidak ditemukan"
-          message="Tidak dapat memuat detail drama. Silakan coba lagi."
+          title={t.detail.notFoundTitle}
+          message={t.detail.notFoundRetryMessage}
           onRetry={() => router.push('/')}
-          retryLabel="Kembali ke Beranda"
+          retryLabel={t.detail.backToHome}
         />
       </div>
     );
@@ -57,7 +61,7 @@ export default function DramaNovaDetailPage() {
             className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ChevronLeft className="w-5 h-5" />
-            <span>Kembali</span>
+            <span>{t.detail.back}</span>
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
@@ -77,7 +81,7 @@ export default function DramaNovaDetailPage() {
                     className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg"
                   >
                     <Play className="w-5 h-5 fill-current" />
-                    Tonton Sekarang
+                    {t.detail.watchNow}
                   </button>
                 </div>
               )}
@@ -111,7 +115,7 @@ export default function DramaNovaDetailPage() {
 
                {/* Description */}
                <div className="glass rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-2">Sinopsis</h3>
+                <h3 className="font-semibold text-foreground mb-2">{t.detail.synopsis}</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   {drama.synopsis || drama.description}
                 </p>
@@ -128,7 +132,7 @@ export default function DramaNovaDetailPage() {
                   style={{ background: "var(--gradient-primary)" }}
                 >
                   <Play className="w-5 h-5 fill-current" />
-                  Mulai Menonton
+                  {t.detail.startWatching}
                 </button>
               )}
               

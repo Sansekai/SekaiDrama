@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 
@@ -9,6 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ bookId: string }> }
 ) {
   const { bookId } = await params;
+  const lang = getRequestLanguage(request);
   const headersList = await headers();
   const accept = headersList.get("accept") || "";
 
@@ -16,7 +17,7 @@ export async function GET(
 
   // If API fetch -> proxy to upstream
   try {
-    const response = await fetch(`${UPSTREAM_API}/details?bookId=${bookId}`, {
+    const response = await fetch(`${UPSTREAM_API}/details?bookId=${bookId}&lang=${lang}`, {
       cache: 'no-store',
     });
 

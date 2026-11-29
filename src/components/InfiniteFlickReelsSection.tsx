@@ -6,6 +6,8 @@ import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { useInfiniteFlickReelsDramas } from "@/hooks/useFlickReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Loader2 } from "lucide-react";
 
 interface InfiniteFlickReelsSectionProps {
@@ -13,6 +15,8 @@ interface InfiniteFlickReelsSectionProps {
 }
 
 export function InfiniteFlickReelsSection({ title }: InfiniteFlickReelsSectionProps) {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const {
     data,
     fetchNextPage,
@@ -53,8 +57,8 @@ export function InfiniteFlickReelsSection({ title }: InfiniteFlickReelsSectionPr
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -80,8 +84,8 @@ export function InfiniteFlickReelsSection({ title }: InfiniteFlickReelsSectionPr
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -113,7 +117,7 @@ export function InfiniteFlickReelsSection({ title }: InfiniteFlickReelsSectionPr
         ) : hasNextPage ? (
           <div className="h-4" />
         ) : (
-          <p className="text-muted-foreground text-sm">Sudah mencapai akhir daftar</p>
+          <p className="text-muted-foreground text-sm">{t.home.endOfList}</p>
         )}
       </div>
     </ProtectedSection>

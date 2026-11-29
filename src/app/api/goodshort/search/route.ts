@@ -1,4 +1,4 @@
-import { encryptedResponse } from "@/lib/api-utils";
+import { encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 
 const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
@@ -7,6 +7,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const query = normalizeSearchQuery(searchParams.get("query") || "");
+    const lang = getRequestLanguage(request);
 
     if (!query) {
       return encryptedResponse({ data: { searchResult: { records: [] } } });
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
       query,
       async (q) => {
         const res = await fetch(
-          `${UPSTREAM_API}/goodshort/search?query=${encodeURIComponent(q)}`,
+          `${UPSTREAM_API}/goodshort/search?query=${encodeURIComponent(q)}&lang=${lang}`,
           {
             cache: "no-store",
             headers: {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useShortMaxRekomendasi } from "@/hooks/useShortMax";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
@@ -8,6 +10,8 @@ import { InfiniteShortMaxSection } from "./InfiniteShortMaxSection";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 export function ShortMaxHome() {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const {
     data: rekomendasiData,
     isLoading: loadingRekomendasi,
@@ -22,11 +26,11 @@ export function ShortMaxHome() {
         {errorRekomendasi || (!loadingRekomendasi && (!rekomendasiData?.data || rekomendasiData.data.length === 0)) ? (
           <>
             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-              Rekomendasi
+              {t.home.recommended}
             </ProtectedHeading>
             <UnifiedErrorDisplay
-              title="Gagal Memuat Rekomendasi"
-              message="Tidak dapat mengambil data drama."
+              title={t.home.loadRecommendedFailed}
+              message={t.home.fetchDramaFailed}
               onRetry={() => refetchRekomendasi()}
             />
           </>
@@ -44,7 +48,7 @@ export function ShortMaxHome() {
         ) : (
           <>
             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-              Rekomendasi
+              {t.home.recommended}
             </ProtectedHeading>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
               {rekomendasiData!.data.map((drama, index) => (
@@ -67,7 +71,7 @@ export function ShortMaxHome() {
       </ProtectedSection>
 
       {/* Infinite Scroll Section */}
-      <InfiniteShortMaxSection title="Lainnya" />
+      <InfiniteShortMaxSection title={t.home.more} />
     </div>
   );
 }

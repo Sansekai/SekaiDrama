@@ -2,6 +2,8 @@
 
 import { UnifiedErrorDisplay } from "@/components/UnifiedErrorDisplay";
 import { useShortMaxDetail } from "@/hooks/useShortMax";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Play, ChevronLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -14,6 +16,8 @@ export default function ShortMaxDetailPage() {
   const params = useParams<{ shortPlayId: string }>();
   const shortPlayId = params.shortPlayId;
   const router = useRouter();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   const { data, isLoading, error } = useShortMaxDetail(shortPlayId || "");
 
@@ -25,10 +29,10 @@ export default function ShortMaxDetailPage() {
     return (
       <div className="min-h-screen pt-24 px-4">
         <UnifiedErrorDisplay 
-          title="Drama tidak ditemukan"
-          message="Tidak dapat memuat detail drama. Silakan coba lagi atau kembali ke beranda."
+          title={t.detail.notFoundTitle}
+          message={t.detail.notFoundMessage}
           onRetry={() => router.push('/')}
-          retryLabel="Kembali ke Beranda"
+          retryLabel={t.detail.backToHome}
         />
       </div>
     );
@@ -55,7 +59,7 @@ export default function ShortMaxDetailPage() {
             className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
           >
             <ChevronLeft className="w-5 h-5" />
-            <span>Kembali</span>
+            <span>{t.detail.back}</span>
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-8">
@@ -75,7 +79,7 @@ export default function ShortMaxDetailPage() {
                   className="px-8 py-3 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:scale-105 transition-transform shadow-lg"
                 >
                   <Play className="w-5 h-5 fill-current" />
-                  Tonton Sekarang
+                  {t.detail.watchNow}
                 </button>
               </div>
             </div>
@@ -110,9 +114,9 @@ export default function ShortMaxDetailPage() {
 
               {/* Description */}
               <div className="glass rounded-xl p-4">
-                <h3 className="font-semibold text-foreground mb-2">Sinopsis</h3>
+                <h3 className="font-semibold text-foreground mb-2">{t.detail.synopsis}</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  {data.description || "Tidak ada deskripsi."}
+                  {data.description || t.detail.noDescription}
                 </p>
               </div>
 
@@ -126,7 +130,7 @@ export default function ShortMaxDetailPage() {
                 style={{ background: "var(--gradient-primary)" }}
               >
                 <Play className="w-5 h-5 fill-current" />
-                Mulai Menonton
+                {t.detail.startWatching}
               </button>
             </div>
           </div>

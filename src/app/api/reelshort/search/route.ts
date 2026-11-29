@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { normalizeSearchQuery, searchWithMultiWordFallback } from "@/lib/search-utils";
 import { NextRequest } from "next/server";
 
@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const query = normalizeSearchQuery(searchParams.get("query") || "");
     const page = searchParams.get("page") || "1";
+    const lang = getRequestLanguage(request);
 
     if (!query) {
       return encryptedResponse({ success: true, data: [] });
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
       query,
       async (q) => {
         const response = await fetch(
-          `${UPSTREAM_API}/search?query=${encodeURIComponent(q)}&page=${encodeURIComponent(page)}`,
+          `${UPSTREAM_API}/search?query=${encodeURIComponent(q)}&page=${encodeURIComponent(page)}&lang=${lang}`,
           { cache: "no-store" }
         );
         if (!response.ok) return [];

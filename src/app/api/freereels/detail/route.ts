@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const id = searchParams.get("id");
+  const lang = getRequestLanguage(request);
 
   if (!id) {
     return NextResponse.json({ error: "ID parameter is required" }, { status: 400 });
   }
 
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api"}/freereels/detailAndAllEpisode?key=${id}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api"}/freereels/detailAndAllEpisode?key=${id}&lang=${lang}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

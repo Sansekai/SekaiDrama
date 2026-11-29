@@ -16,6 +16,9 @@ import { useGoodShortSearch } from "@/hooks/useGoodShort";
 import { usePineDramaSearch } from "@/hooks/usePineDrama";
 import { useFlickReelsSearch } from "@/hooks/useFlickReels";
 import { usePlatform } from "@/hooks/usePlatform";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
+import { LanguageSelector } from "./LanguageSelector";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePathname } from "next/navigation";
 import { optimizeThumb } from "@/lib/image-utils";
@@ -36,6 +39,8 @@ export function Header() {
 
   // Platform context
   const { isPineDrama, isDramaBox, isReelShort, isShortMax, isNetShort, isMelolo, isFreeReels, isDramaNova, isGoodShort, isFlickReels, platformInfo, platforms, setPlatform } = usePlatform();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   // Search based on platform
   const { data: dramaBoxResults, isLoading: isSearchingDramaBox, isError: isErrorDramaBox } = useSearchDramas(
@@ -156,23 +161,23 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-              <Play className="w-5 h-5 text-white fill-white" />
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" />
             </div>
-            <span className="font-display font-bold text-xl gradient-text">
+            <span className="font-display font-bold text-base sm:text-xl gradient-text truncate">
               SekaiDrama
             </span>
           </Link>
 
-          {/* Search Button Only - No Nav Links */}
-          <div className="flex items-center gap-2">
+          {/* Platform, Language & Search Controls */}
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             {/* Platform Selector Button */}
             <button
               onClick={() => setPlatformModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/50 hover:bg-muted/80 transition-colors border border-border/50"
+              className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-full bg-muted/50 hover:bg-muted/80 transition-colors border border-border/50"
             >
-              <div className="relative w-5 h-5 rounded-md overflow-hidden flex-shrink-0">
+              <div className="relative w-4 h-4 sm:w-5 sm:h-5 rounded-md overflow-hidden flex-shrink-0">
                 <Image
                   src={platformInfo.logo}
                   alt={platformInfo.name}
@@ -181,15 +186,18 @@ export function Header() {
                   sizes="20px"
                 />
               </div>
-              <span className="font-medium text-xs sm:text-sm text-foreground whitespace-nowrap">
+              <span className="font-medium text-xs sm:text-sm text-foreground whitespace-nowrap max-w-[78px] sm:max-w-none truncate">
                 {platformInfo.name}
               </span>
             </button>
 
+            {/* Language Selector */}
+            <LanguageSelector />
+
             <button
               onClick={() => setSearchOpen(true)}
-              className="p-2.5 rounded-xl hover:bg-muted/50 transition-colors"
-              aria-label="Search"
+              className="p-1.5 sm:p-2.5 rounded-xl hover:bg-muted/50 transition-colors"
+              aria-label={t.header.searchAriaLabel}
             >
               <Search className="w-5 h-5" />
             </button>
@@ -210,7 +218,7 @@ export function Header() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={`Cari drama di ${platformInfo.name}...`}
+                    placeholder={t.header.searchPlaceholder(platformInfo.name)}
                     className="search-input pl-12"
                     autoFocus
                   />
@@ -225,7 +233,7 @@ export function Header() {
 
               {/* Platform indicator */}
               <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Mencari di:</span>
+                <span>{t.header.searchingIn}</span>
                 <span className="px-2 py-1 rounded-full bg-primary/20 text-primary font-medium">
                   {platformInfo.name}
                 </span>
@@ -644,20 +652,20 @@ export function Header() {
 
                 {!isSearching && isSearchError && normalizedQuery && (
                   <div className="text-center py-12">
-                    <p className="text-muted-foreground">Gagal mencari "{normalizedQuery}" di {platformInfo.name}. Silakan coba lagi.</p>
+                    <p className="text-muted-foreground">{t.header.searchError(normalizedQuery, platformInfo.name)}</p>
                   </div>
                 )}
 
                 {!isSearching && !isSearchError && searchResults && searchResults.length === 0 && normalizedQuery && (
                   <div className="text-center py-12">
-                    <p className="text-muted-foreground">Tidak ada hasil untuk "{normalizedQuery}" di {platformInfo.name}</p>
+                    <p className="text-muted-foreground">{t.header.searchEmpty(normalizedQuery, platformInfo.name)}</p>
                   </div>
                 )}
 
                 {!normalizedQuery && (
                   <div className="text-center py-12">
                     <Search className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-                    <p className="text-muted-foreground">Ketik untuk mencari drama di {platformInfo.name}</p>
+                    <p className="text-muted-foreground">{t.header.searchPrompt(platformInfo.name)}</p>
                   </div>
                 )}
               </div>
@@ -676,7 +684,7 @@ export function Header() {
             >
               {/* Modal Header */}
               <div className="flex items-center justify-between p-4 border-b border-border sticky top-0 bg-card rounded-t-2xl z-10">
-                <h2 className="font-display font-bold text-lg text-foreground">Pilih Platform</h2>
+                <h2 className="font-display font-bold text-lg text-foreground">{t.header.selectPlatform}</h2>
                 <button
                   onClick={() => setPlatformModalOpen(false)}
                   className="p-2 rounded-xl hover:bg-muted/50 transition-colors"
@@ -724,7 +732,7 @@ export function Header() {
 
               {/* Footer — current platform */}
               <div className="p-4 border-t border-border flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{platforms.length} platform tersedia</span>
+                <span className="text-xs text-muted-foreground">{t.header.platformsAvailable(platforms.length)}</span>
                 <div className="flex items-center gap-2">
                   <div className="relative w-5 h-5 rounded-md overflow-hidden">
                     <Image

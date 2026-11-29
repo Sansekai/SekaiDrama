@@ -1,6 +1,8 @@
 "use client";
 
 import { useFlickReelsLatest } from "@/hooks/useFlickReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
@@ -8,6 +10,8 @@ import { InfiniteFlickReelsSection } from "./InfiniteFlickReelsSection";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 
 export function FlickReelsHome() {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const {
     data: latestData,
     isLoading: loadingLatest,
@@ -22,11 +26,11 @@ export function FlickReelsHome() {
         {errorLatest || (!loadingLatest && (!latestData?.data || latestData.data.length === 0)) ? (
           <>
             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-              Terbaru
+              {t.home.latest}
             </ProtectedHeading>
             <UnifiedErrorDisplay
-              title="Gagal Memuat Drama Terbaru"
-              message="Tidak dapat mengambil data drama."
+              title={t.home.loadLatestFailed}
+              message={t.home.fetchDramaFailed}
               onRetry={() => refetchLatest()}
             />
           </>
@@ -42,7 +46,7 @@ export function FlickReelsHome() {
         ) : (
           <>
             <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-              Terbaru
+              {t.home.latest}
             </ProtectedHeading>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
               {latestData!.data.map((drama, index) => (
@@ -61,7 +65,7 @@ export function FlickReelsHome() {
       </ProtectedSection>
 
       {/* Infinite Scroll Section */}
-      <InfiniteFlickReelsSection title="Lainnya" />
+      <InfiniteFlickReelsSection title={t.home.more} />
     </div>
   );
 }

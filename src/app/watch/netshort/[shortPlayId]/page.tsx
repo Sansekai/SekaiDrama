@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNetShortDetail, useNetShortEpisode } from "@/hooks/useNetShort";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, AlertCircle, List } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -14,6 +16,8 @@ export default function NetShortWatchPage() {
   const searchParams = useSearchParams();
   const shortPlayId = params.shortPlayId;
   const router = useRouter();
+  const { language, displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   
   // Read token from URL query param ?t=
   const urlToken = searchParams.get("t") || "";
@@ -137,6 +141,9 @@ export default function NetShortWatchPage() {
       const video = videoRef.current;
       if (!video) return;
 
+      const trackLabel = language === "en" ? "English" : "Indonesia";
+      const trackSrclang = language === "en" ? "en" : "id";
+
       const proxiedSubtitleUrl = subtitleUrl
           ? `/api/proxy/video?url=${encodeURIComponent(subtitleUrl)}`
           : "";
@@ -147,7 +154,13 @@ export default function NetShortWatchPage() {
 
           // Check if already exists
           const tracks = Array.from(video.getElementsByTagName('track'));
-          const existing = tracks.find(t => t.label === 'Indonesia' && t.srclang === 'id');
+          const existing = tracks.find(t => t.label === trackLabel && t.srclang === trackSrclang);
+
+          for (const tEl of tracks) {
+              if (tEl !== existing) {
+                  video.removeChild(tEl);
+              }
+          }
           
           if (existing) {
              if (existing.src === proxiedSubtitleUrl) {
@@ -159,8 +172,8 @@ export default function NetShortWatchPage() {
 
           const track = document.createElement('track');
           track.kind = 'subtitles';
-          track.label = 'Indonesia';
-          track.srclang = 'id';
+          track.label = trackLabel;
+          track.srclang = trackSrclang;
           track.default = true;
           track.src = proxiedSubtitleUrl;
           
@@ -174,9 +187,9 @@ export default function NetShortWatchPage() {
       // Helper to Enforce Visibility
       const enforce = () => {
           const tracks = Array.from(video.textTracks);
-          const indo = tracks.find(t => t.label === 'Indonesia' || t.language === 'id');
-          if (indo && indo.mode !== 'showing') {
-              indo.mode = 'showing';
+          const preferred = tracks.find(t => t.label === trackLabel || t.language === trackSrclang);
+          if (preferred && preferred.mode !== 'showing') {
+              preferred.mode = 'showing';
           }
       };
 
@@ -223,7 +236,7 @@ export default function NetShortWatchPage() {
              if (current) video.removeChild(current);
           } catch(e) {}
       };
-  }, [subtitleUrl]); // Run when subtitle URL changes
+  }, [subtitleUrl, language]); // Run when subtitle URL or language changes
 
   return (
     <main className="fixed inset-0 bg-black flex flex-col">
@@ -268,12 +281,12 @@ export default function NetShortWatchPage() {
             {error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 z-20">
                 <AlertCircle className="w-10 h-10 text-destructive mb-4" />
-                <p className="text-white mb-4">Gagal memuat video</p>
+                <p className="text-white mb-4">{t.watch.loadVideoFailed}</p>
                 <button
                   onClick={() => router.refresh()}
                   className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
                 >
-                  Coba Lagi
+                  {t.watch.tryAgain}
                 </button>
               </div>
             )}
@@ -329,7 +342,7 @@ export default function NetShortWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">
                   Total {totalEpisodes}
                 </span>

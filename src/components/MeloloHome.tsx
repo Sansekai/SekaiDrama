@@ -1,6 +1,8 @@
 "use client";
 
 import { useMeloloLatest, useMeloloTrending } from "@/hooks/useMelolo";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { InfiniteMeloloSection } from "./InfiniteMeloloSection";
@@ -23,6 +25,8 @@ function MeloloSectionSkeleton() {
 }
 
 export function MeloloHome() {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const { 
     data: latestData, 
     isLoading: loadingLatest, 
@@ -59,7 +63,7 @@ export function MeloloHome() {
         <ProtectedSection>
           <div className="mb-4 flex items-center justify-between">
              <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
-               Sedang Hangat
+               {t.home.hotNow}
              </ProtectedHeading>
           </div>
           
@@ -84,7 +88,7 @@ export function MeloloHome() {
         <ProtectedSection>
           <div className="mb-4 flex items-center justify-between">
              <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground">
-               Rilis Baru
+               {t.home.newReleases}
              </ProtectedHeading>
           </div>
           
@@ -105,11 +109,11 @@ export function MeloloHome() {
       )}
 
       {/* Infinite Scroll Section */}
-      <InfiniteMeloloSection title="Lainnya" />
+      <InfiniteMeloloSection title={t.home.more} />
 
       {!loadingLatest && !loadingTrending && !latestData?.books?.length && !trendingData?.books?.length && (
          <div className="text-center py-20 text-muted-foreground">
-           Tidak ada konten tersedia saat ini.
+           {t.home.noContent}
          </div>
       )}
     </div>

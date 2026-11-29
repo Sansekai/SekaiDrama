@@ -1,11 +1,12 @@
 import { type NextRequest } from "next/server";
-import { encryptedResponse, safeJson } from "@/lib/api-utils";
+import { encryptedResponse, safeJson, getRequestLanguage } from "@/lib/api-utils";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const bookId = searchParams.get("bookId") || searchParams.get("book_id");
+  const lang = getRequestLanguage(request);
 
   if (!bookId) {
     return encryptedResponse({ error: "Missing bookId" }, 400);
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
-    const response = await fetch(`${baseUrl}/melolo/detail?book_id=${encodeURIComponent(bookId)}`, { cache: 'no-store' });
+    const response = await fetch(`${baseUrl}/melolo/detail?book_id=${encodeURIComponent(bookId)}&lang=${lang}`, { cache: 'no-store' });
     
     if (!response.ok) {
       return encryptedResponse({ error: "Failed to fetch detail data" }, response.status);

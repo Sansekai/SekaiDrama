@@ -1,6 +1,8 @@
 "use client";
 
 import { useNetShortTheaters, useNetShortForYou } from "@/hooks/useNetShort";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
@@ -17,6 +19,8 @@ function stripEmoji(text: string): string {
 const EXCLUDED_SECTIONS = ['segera tayang', 'coming soon', 'upcoming'];
 
 export function NetShortHome() {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const { data: theatersData, isLoading: loadingTheaters, error: errorTheaters, refetch: refetchTheaters } = useNetShortTheaters();
   const { data: forYouData, isLoading: loadingForYou, error: errorForYou, refetch: refetchForYou } = useNetShortForYou();
 
@@ -45,8 +49,8 @@ export function NetShortHome() {
   if (errorTheaters || errorForYou) {
     return (
       <UnifiedErrorDisplay 
-        title="Gagal Memuat NetShort"
-        message="Tidak dapat terhubung ke layanan NetShort."
+        title={t.home.loadNetShortFailed}
+        message={t.home.netShortConnectError}
         onRetry={() => {
             refetchTheaters();
             refetchForYou();
@@ -68,7 +72,7 @@ export function NetShortHome() {
         <ProtectedSection>
           <div className="flex items-center justify-between mb-4">
             <ProtectedHeading level={2} className="text-xl font-bold font-display text-foreground">
-              Rekomendasi Untukmu
+              {t.home.recommendedForYou}
             </ProtectedHeading>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -129,7 +133,7 @@ export function NetShortHome() {
       ))}
 
       {/* Infinite Scroll Section */}
-      <InfiniteNetShortSection title="Lainnya" />
+      <InfiniteNetShortSection title={t.home.more} />
     </div>
   );
 }

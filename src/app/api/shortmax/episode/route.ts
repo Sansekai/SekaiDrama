@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { NextRequest } from "next/server";
 
 const UPSTREAM_API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api") + "/shortmax";
@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const shortPlayId = searchParams.get("shortPlayId");
     const episodeNumber = searchParams.get("episodeNumber");
+    const lang = getRequestLanguage(request);
 
     if (!shortPlayId || !episodeNumber) {
       return encryptedResponse(
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     }
 
     const response = await fetch(
-      `${UPSTREAM_API}/get-episodes?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}`,
+      `${UPSTREAM_API}/get-episodes?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}&lang=${lang}`,
       { cache: 'no-store' }
     );
 

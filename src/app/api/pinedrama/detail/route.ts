@@ -1,4 +1,4 @@
-import { encryptedResponse } from "@/lib/api-utils";
+import { encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 
 const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
 
@@ -6,6 +6,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const collectionId = searchParams.get("collection_id");
+    const lang = getRequestLanguage(request);
 
     if (!collectionId) {
       return encryptedResponse({ status: 400, message: "collection_id is required", data: null }, 400);
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
 
     const targetUrl = new URL(`${UPSTREAM_API}/pinedrama/detail`);
     targetUrl.searchParams.set("collection_id", collectionId);
+    targetUrl.searchParams.set("lang", lang);
 
     const res = await fetch(targetUrl.toString(), {
       headers: {

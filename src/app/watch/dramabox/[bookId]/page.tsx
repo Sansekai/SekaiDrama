@@ -3,6 +3,8 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useDramaDetail, useEpisodes } from "@/hooks/useDramaDetail";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, Settings, List, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import {
@@ -38,6 +40,8 @@ export default function DramaBoxWatchPage() {
 
   const { data: detailData, isLoading: detailLoading } = useDramaDetail(bookId || "");
   const { data: episodes, isLoading: episodesLoading } = useEpisodes(bookId || "");
+  const { language, displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   // Initialize from URL params
   useEffect(() => {
@@ -93,17 +97,20 @@ export default function DramaBoxWatchPage() {
     return unique.sort((a, b) => b - a);
   }, [defaultCdn]);
 
-  // Get subtitle URL for Indonesian language when subtitle is separate
+  // Get subtitle URL matching selected language when subtitle is separate
   const subtitleUrl = useMemo(() => {
     if (!currentEpisodeData) return "";
     if (currentEpisodeData.useMultiSubtitle !== 1) return "";
     if (!currentEpisodeData.subLanguageVoList?.length) return "";
 
-    // Priority: find "in" (Indonesian), then isDefault === 1, then first non-"none"
-    const indo = currentEpisodeData.subLanguageVoList.find(
-      (s) => s.captionLanguage === "in" && s.url
-    );
-    if (indo) return indo.url;
+    const preferredSub = currentEpisodeData.subLanguageVoList.find((s) => {
+      if (!s.url) return false;
+      const cap = (s.captionLanguage || "").toLowerCase();
+      return language === "en"
+        ? cap === "en" || cap.startsWith("en")
+        : cap === "in" || cap === "id" || cap.startsWith("id");
+    });
+    if (preferredSub) return preferredSub.url;
 
     const defaultSub = currentEpisodeData.subLanguageVoList.find(
       (s) => s.isDefault === 1 && s.url
@@ -114,7 +121,7 @@ export default function DramaBoxWatchPage() {
       (s) => s.captionLanguage !== "none" && s.url
     );
     return first?.url || "";
-  }, [currentEpisodeData]);
+  }, [currentEpisodeData, language]);
 
   const proxiedSubtitleUrl = useMemo(() => {
     if (!subtitleUrl) return "";
@@ -159,11 +166,20 @@ export default function DramaBoxWatchPage() {
     const video = videoRef.current;
     if (!video) return;
 
+    const trackLabel = language === "en" ? "English" : "Indonesia";
+    const trackSrclang = language === "en" ? "en" : "id";
+
     const injectTrack = () => {
       if (!proxiedSubtitleUrl) return;
 
       const tracks = Array.from(video.getElementsByTagName('track'));
-      const existing = tracks.find(t => t.label === 'Indonesia' && t.srclang === 'id');
+      const existing = tracks.find(t => t.label === trackLabel && t.srclang === trackSrclang);
+
+      for (const tEl of tracks) {
+        if (tEl !== existing) {
+          video.removeChild(tEl);
+        }
+      }
 
       if (existing) {
         if (existing.src === proxiedSubtitleUrl) return;
@@ -172,8 +188,8 @@ export default function DramaBoxWatchPage() {
 
       const track = document.createElement('track');
       track.kind = 'subtitles';
-      track.label = 'Indonesia';
-      track.srclang = 'id';
+      track.label = trackLabel;
+      track.srclang = trackSrclang;
       track.default = true;
       track.src = proxiedSubtitleUrl;
 
@@ -186,9 +202,9 @@ export default function DramaBoxWatchPage() {
 
     const enforce = () => {
       const tracks = Array.from(video.textTracks);
-      const indo = tracks.find(t => t.label === 'Indonesia' || t.language === 'id');
-      if (indo && indo.mode !== 'showing') {
-        indo.mode = 'showing';
+      const preferred = tracks.find(t => t.label === trackLabel || t.language === trackSrclang);
+      if (preferred && preferred.mode !== 'showing') {
+        preferred.mode = 'showing';
       }
     };
 
@@ -221,7 +237,7 @@ export default function DramaBoxWatchPage() {
         if (current) video.removeChild(current);
       } catch (e) {}
     };
-  }, [proxiedSubtitleUrl]);
+  }, [proxiedSubtitleUrl, language]);
 
   // Handle both new and legacy API formats
   let book: { bookId: string; bookName: string } | null = null;
@@ -240,8 +256,8 @@ export default function DramaBoxWatchPage() {
       <main className="fixed inset-0 bg-black flex flex-col items-center justify-center space-y-4">
         <Loader2 className="w-12 h-12 animate-spin text-primary" />
         <div className="text-center space-y-2">
-            <h3 className="text-white font-medium text-lg">Memuat video...</h3>
-            <p className="text-white/60 text-sm">Mohon tunggu sebentar, data sedang diambil.</p>
+            <h3 className="text-white font-medium text-lg">{t.watch.loadingVideo}</h3>
+            <p className="text-white/60 text-sm">{t.watch.fetchingDataWait}</p>
         </div>
       </main>
     );
@@ -252,9 +268,9 @@ export default function DramaBoxWatchPage() {
     return (
       <main className="fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
         <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-        <h2 className="text-2xl font-bold text-white mb-4">Drama tidak ditemukan</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">{t.watch.dramaNotFound}</h2>
         <Link href="/" className="text-primary hover:underline">
-          Kembali ke beranda
+          {t.watch.backToHome}
         </Link>
       </main>
     );
@@ -379,7 +395,7 @@ export default function DramaBoxWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">
                   Total {totalEpisodes}
                 </span>

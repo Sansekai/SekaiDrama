@@ -2,6 +2,8 @@
 "use client";
 
 import { useFreeReelsHome, useFreeReelsAnime, FreeReelsModule, FreeReelsItem } from "@/hooks/useFreeReels";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { UnifiedMediaCard } from "./UnifiedMediaCard";
 import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
@@ -44,6 +46,8 @@ function cleanTitle(title: string): string {
 }
 
 export function FreeReelsHome() {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
 
   const { 
@@ -88,7 +92,7 @@ export function FreeReelsHome() {
            const validItems = items.filter(item => item.title && item.cover);
            if (validItems.length === 0) return null;
 
-           const title = (module.module_name ? cleanTitle(module.module_name) : "") || "Rekomendasi Untukmu";
+           const title = (module.module_name ? cleanTitle(module.module_name) : "") || t.home.recommendedForYou;
 
            return (
             <ProtectedSection key={`home-module-${mIdx}`} className="space-y-4">
@@ -164,7 +168,7 @@ export function FreeReelsHome() {
       )}
 
       {/* SECTION: Infinite Scroll / Lainnya */}
-      <InfiniteFreeReelsSection title="Lainnya" />
+      <InfiniteFreeReelsSection title={t.home.more} />
 
     </div>
   );

@@ -80,27 +80,34 @@ interface EpisodeResponse {
 }
 
 import { fetchJson } from "@/lib/fetcher";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function useNetShortTheaters() {
+  const { language } = useLanguage();
+
   return useQuery<TheatersResponse>({
-    queryKey: ["netshort", "theaters"],
-    queryFn: () => fetchJson<TheatersResponse>("/api/netshort/theaters"),
+    queryKey: ["netshort", "theaters", language],
+    queryFn: () => fetchJson<TheatersResponse>(`/api/netshort/theaters?lang=${language}`),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
 
 export function useNetShortForYou(page = 1) {
+  const { language } = useLanguage();
+
   return useQuery<ForYouResponse>({
-    queryKey: ["netshort", "foryou", page],
-    queryFn: () => fetchJson<ForYouResponse>(`/api/netshort/foryou?page=${page}`),
+    queryKey: ["netshort", "foryou", page, language],
+    queryFn: () => fetchJson<ForYouResponse>(`/api/netshort/foryou?page=${page}&lang=${language}`),
     staleTime: 2 * 60 * 1000, // 2 minutes
   });
 }
 
 export function useInfiniteNetShortDramas() {
+  const { language } = useLanguage();
+
   return useInfiniteQuery<ForYouResponse>({
-    queryKey: ["netshort", "foryou", "infinite"],
-    queryFn: ({ pageParam = 1 }) => fetchJson<ForYouResponse>(`/api/netshort/foryou?page=${pageParam}`),
+    queryKey: ["netshort", "foryou", "infinite", language],
+    queryFn: ({ pageParam = 1 }) => fetchJson<ForYouResponse>(`/api/netshort/foryou?page=${pageParam}&lang=${language}`),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       // Check API completed flag or page limit
@@ -112,18 +119,22 @@ export function useInfiniteNetShortDramas() {
 }
 
 export function useNetShortSearch(query: string) {
+  const { language } = useLanguage();
+
   return useQuery<SearchResponse>({
-    queryKey: ["netshort", "search", query],
-    queryFn: () => fetchJson<SearchResponse>(`/api/netshort/search?query=${encodeURIComponent(query)}`),
+    queryKey: ["netshort", "search", query, language],
+    queryFn: () => fetchJson<SearchResponse>(`/api/netshort/search?query=${encodeURIComponent(query)}&lang=${language}`),
     enabled: query.length > 0,
     staleTime: 2 * 60 * 1000,
   });
 }
 
 export function useNetShortDetail(shortPlayId: string) {
+  const { language } = useLanguage();
+
   return useQuery<DetailResponse>({
-    queryKey: ["netshort", "detail", shortPlayId],
-    queryFn: () => fetchJson<DetailResponse>(`/api/netshort/detail?shortPlayId=${shortPlayId}`),
+    queryKey: ["netshort", "detail", shortPlayId, language],
+    queryFn: () => fetchJson<DetailResponse>(`/api/netshort/detail?shortPlayId=${shortPlayId}&lang=${language}`),
     enabled: !!shortPlayId,
     staleTime: 5 * 60 * 1000,
   });
@@ -132,10 +143,12 @@ export function useNetShortDetail(shortPlayId: string) {
 // Fetch streaming data for a single episode (video URL, subtitles)
 // This is called on-demand when the user watches an episode
 export function useNetShortEpisode(shortPlayId: string, episodeNumber: number) {
+  const { language } = useLanguage();
+
   return useQuery<EpisodeResponse>({
-    queryKey: ["netshort", "episode", shortPlayId, episodeNumber],
+    queryKey: ["netshort", "episode", shortPlayId, episodeNumber, language],
     queryFn: () => fetchJson<EpisodeResponse>(
-      `/api/netshort/episode?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}`
+      `/api/netshort/episode?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}&lang=${language}`
     ),
     enabled: !!shortPlayId && episodeNumber > 0,
     staleTime: 5 * 60 * 1000,

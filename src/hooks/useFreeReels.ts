@@ -3,6 +3,7 @@
 
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/fetcher";
+import { useLanguage } from "@/hooks/useLanguage";
 
 // Interfaces based on FreeReels JSON response
 export interface FreeReelsItem {
@@ -70,17 +71,21 @@ export interface FreeReelsDetailResponse {
 }
 
 export function useFreeReelsForYou() {
+  const { language } = useLanguage();
+
   return useQuery<FreeReelsForYouResponse>({
-    queryKey: ["freereels", "foryou"],
-    queryFn: () => fetchJson<FreeReelsForYouResponse>("/api/freereels/foryou"),
+    queryKey: ["freereels", "foryou", language],
+    queryFn: () => fetchJson<FreeReelsForYouResponse>(`/api/freereels/foryou?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useInfiniteFreeReelsDramas() {
+  const { language } = useLanguage();
+
   return useInfiniteQuery<FreeReelsForYouResponse>({
-    queryKey: ["freereels", "foryou", "infinite"],
-    queryFn: ({ pageParam = 0 }) => fetchJson<FreeReelsForYouResponse>(`/api/freereels/foryou?offset=${pageParam}`),
+    queryKey: ["freereels", "foryou", "infinite", language],
+    queryFn: ({ pageParam = 0 }) => fetchJson<FreeReelsForYouResponse>(`/api/freereels/foryou?offset=${pageParam}&lang=${language}`),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
         // User requested multiples of 20 (0, 20, 40...)
@@ -96,17 +101,21 @@ export function useInfiniteFreeReelsDramas() {
 }
 
 export function useFreeReelsHome() {
+  const { language } = useLanguage();
+
   return useQuery<FreeReelsPageResponse>({
-    queryKey: ["freereels", "home"],
-    queryFn: () => fetchJson<FreeReelsPageResponse>("/api/freereels/home"),
+    queryKey: ["freereels", "home", language],
+    queryFn: () => fetchJson<FreeReelsPageResponse>(`/api/freereels/home?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useFreeReelsAnime() {
+  const { language } = useLanguage();
+
   return useQuery<FreeReelsPageResponse>({
-    queryKey: ["freereels", "anime"],
-    queryFn: () => fetchJson<FreeReelsPageResponse>("/api/freereels/anime"),
+    queryKey: ["freereels", "anime", language],
+    queryFn: () => fetchJson<FreeReelsPageResponse>(`/api/freereels/anime?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -130,9 +139,11 @@ export interface FreeReelsSearchResponse {
 }
 
 export function useFreeReelsDetail(bookId: string) {
+  const { language } = useLanguage();
+
   return useQuery({
-    queryKey: ["freereels", "detail", bookId],
-    queryFn: () => fetchJson<any>(`/api/freereels/detail?id=${bookId}`),
+    queryKey: ["freereels", "detail", bookId, language],
+    queryFn: () => fetchJson<any>(`/api/freereels/detail?id=${bookId}&lang=${language}`),
      select: (response) => {
        // Response has { data: { info: { ... }, ... } }
        const info = response.data?.info;
@@ -140,8 +151,13 @@ export function useFreeReelsDetail(bookId: string) {
        
        // Transform info to FreeReelsItem
        const episodes = info.episode_list?.map((ep: any) => {
-           // Find Indonesian subtitle if available
-           const indoSub = ep.subtitle_list?.find((sub: any) => sub.language === 'id-ID');
+           // Find subtitle matching selected language
+           const preferredSub = ep.subtitle_list?.find((sub: any) => {
+               const subLang = String(sub?.language || "").toLowerCase();
+               return language === "en"
+                 ? subLang === "en-us" || subLang === "en" || subLang.startsWith("en-")
+                 : subLang === "id-id" || subLang === "id" || subLang.startsWith("id-");
+           });
            
            return {
                id: ep.id,
@@ -153,7 +169,7 @@ export function useFreeReelsDetail(bookId: string) {
                external_audio_h265_m3u8: ep.external_audio_h265_m3u8 || "",
                cover: ep.cover || info.cover,
                // Subtitle extraction
-               subtitleUrl: indoSub?.subtitle || indoSub?.vtt || "",
+               subtitleUrl: preferredSub?.subtitle || preferredSub?.vtt || "",
                originalAudioLanguage: ep.original_audio_language || "",
            };
        }) || [];
@@ -174,9 +190,11 @@ export function useFreeReelsDetail(bookId: string) {
 }
 
 export function useFreeReelsSearch(query: string) {
+  const { language } = useLanguage();
+
   return useQuery({
-    queryKey: ["freereels", "search", query],
-    queryFn: () => fetchJson<FreeReelsSearchResponse>(`/api/freereels/search?query=${encodeURIComponent(query)}`),
+    queryKey: ["freereels", "search", query, language],
+    queryFn: () => fetchJson<FreeReelsSearchResponse>(`/api/freereels/search?query=${encodeURIComponent(query)}&lang=${language}`),
     select: (response) => {
         // Transform search items to FreeReelsItem format
         return response.data?.items?.map(item => ({

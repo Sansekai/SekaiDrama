@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDramaNovaDetail, useDramaNovaVideo } from "@/hooks/useDramaNova";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { ChevronLeft, ChevronRight, Loader2, List, AlertCircle, Settings } from "lucide-react";
 import Link from "next/link";
 import { SafeRouteTrigger } from "@/components/ProtectedElements";
@@ -22,6 +24,8 @@ interface VideoQuality {
 export default function DramaNovaWatchPage() {
   const params = useParams<{ dramaId: string; episodeId: string }>();
   const router = useRouter();
+  const { language, displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const [showEpisodeList, setShowEpisodeList] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [selectedQuality, setSelectedQuality] = useState<VideoQuality | null>(null);
@@ -130,9 +134,9 @@ export default function DramaNovaWatchPage() {
     return (
        <main className="fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
         <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-        <h2 className="text-2xl font-bold text-white mb-4">Video tidak ditemukan</h2>
+        <h2 className="text-2xl font-bold text-white mb-4">{t.watch.videoNotFound}</h2>
         <button onClick={() => router.back()} className="text-primary hover:underline">
-          Kembali
+          {t.watch.back}
         </button>
       </main>
     )
@@ -216,9 +220,13 @@ export default function DramaNovaWatchPage() {
                 className="w-full h-full object-contain max-h-[100dvh]"
               >
                   {currentEpisodeDetails?.subtitleTracks?.map((track) => {
-                      const langLabel = track.language === 'in' || track.language === 'id' ? 'Indonesia' : track.language.toUpperCase();
+                      const trackLangLower = track.language.toLowerCase();
+                      const langLabel = trackLangLower === 'in' || trackLangLower === 'id' ? 'Indonesia' : track.language.toUpperCase();
                       const rawTrackSrc = track.label || track.url || "";
                       const trackSrc = rawTrackSrc ? `/api/proxy/video?url=${encodeURIComponent(rawTrackSrc)}&type=sub&t=${Date.now()}` : "";
+                      const isDefaultTrack = language === "en"
+                        ? trackLangLower === "en" || trackLangLower.startsWith("en")
+                        : trackLangLower === "in" || trackLangLower === "id";
                       return trackSrc ? (
                         <track 
                             key={track.id} 
@@ -226,7 +234,7 @@ export default function DramaNovaWatchPage() {
                             src={trackSrc} 
                             srcLang={track.language}
                             label={langLabel}
-                            default={track.language === 'in'}
+                            default={isDefaultTrack}
                             // NOTE: API may proxy URLs, make sure it allows crossOrigin if external
                         />
                       ) : null;
@@ -283,7 +291,7 @@ export default function DramaNovaWatchPage() {
           <div className="fixed inset-y-0 right-0 w-72 bg-zinc-900 z-[70] overflow-y-auto border-l border-white/10 shadow-2xl animate-in slide-in-from-right">
             <div className="p-4 border-b border-white/10 sticky top-0 bg-zinc-900 z-10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="font-bold text-white">Daftar Episode</h2>
+                <h2 className="font-bold text-white">{t.watch.episodeList}</h2>
                 <span className="text-xs text-white/60 bg-white/10 px-2 py-0.5 rounded-full">
                   Total {totalEpisodes}
                 </span>

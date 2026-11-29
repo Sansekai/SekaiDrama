@@ -1,16 +1,17 @@
 import { type NextRequest } from "next/server";
-import { encryptedResponse, safeJson } from "@/lib/api-utils";
+import { encryptedResponse, safeJson, getRequestLanguage } from "@/lib/api-utils";
 import { extractMeloloBooks } from "../utils";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    const lang = getRequestLanguage(request);
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
-    let response = await fetch(`${baseUrl}/melolo/get-latest`, { cache: "no-store" });
+    let response = await fetch(`${baseUrl}/melolo/get-latest?lang=${lang}`, { cache: "no-store" });
 
     if (!response.ok && response.status === 404) {
-      response = await fetch(`${baseUrl}/melolo/latest`, { cache: "no-store" });
+      response = await fetch(`${baseUrl}/melolo/latest?lang=${lang}`, { cache: "no-store" });
     }
 
     if (!response.ok) {

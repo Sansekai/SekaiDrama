@@ -6,6 +6,8 @@ import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { useInfiniteShortMaxDramas } from "@/hooks/useShortMax";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Loader2 } from "lucide-react";
 
 interface InfiniteShortMaxSectionProps {
@@ -19,6 +21,8 @@ function formatCollectNum(num: number): string {
 }
 
 export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps) {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const {
     data,
     fetchNextPage,
@@ -59,8 +63,8 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -89,8 +93,8 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -123,7 +127,7 @@ export function InfiniteShortMaxSection({ title }: InfiniteShortMaxSectionProps)
         ) : hasNextPage ? (
           <div className="h-4" /> // Invisible trigger
         ) : (
-          <p className="text-muted-foreground text-sm">Sudah mencapai akhir daftar</p>
+          <p className="text-muted-foreground text-sm">{t.home.endOfList}</p>
         )}
       </div>
     </ProtectedSection>

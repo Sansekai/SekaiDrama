@@ -3,10 +3,15 @@
 import { QueryClient, QueryClientProvider, QueryCache } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useLanguageStore } from "@/hooks/useLanguage";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    useLanguageStore.getState().setHydrated();
+  }, []);
+
   const [queryClient] = useState(
     () =>
       new QueryClient({

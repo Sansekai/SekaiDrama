@@ -3,9 +3,13 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 
 export function Footer() {
   const pathname = usePathname();
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
 
   // Hide footer on watch pages for immersive video experience
   if (pathname?.startsWith("/watch")) {
@@ -32,7 +36,7 @@ export function Footer() {
           </ul> */}
 
           <p className="text-sm text-muted-foreground text-center">
-            API yang digunakan:{" "}
+            {t.footer.apiUsed}{" "}
             <a 
                   href="https://api.sansekai.my.id" 
                   target="_blank" 

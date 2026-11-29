@@ -2,6 +2,7 @@
 
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/fetcher";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export interface ShortMaxDrama {
   shortPlayId: number;
@@ -76,26 +77,32 @@ interface ShortMaxEpisodeResponse {
 }
 
 export function useShortMaxRekomendasi() {
+  const { language } = useLanguage();
+
   return useQuery<ShortMaxResponse>({
-    queryKey: ["shortmax", "rekomendasi"],
-    queryFn: () => fetchJson<ShortMaxResponse>("/api/shortmax/rekomendasi"),
+    queryKey: ["shortmax", "rekomendasi", language],
+    queryFn: () => fetchJson<ShortMaxResponse>(`/api/shortmax/rekomendasi?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useShortMaxLatest() {
+  const { language } = useLanguage();
+
   return useQuery<ShortMaxResponse>({
-    queryKey: ["shortmax", "latest"],
-    queryFn: () => fetchJson<ShortMaxResponse>("/api/shortmax/latest"),
+    queryKey: ["shortmax", "latest", language],
+    queryFn: () => fetchJson<ShortMaxResponse>(`/api/shortmax/latest?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useInfiniteShortMaxDramas() {
+  const { language } = useLanguage();
+
   return useInfiniteQuery<ShortMaxForYouResponse>({
-    queryKey: ["shortmax", "foryou", "infinite"],
+    queryKey: ["shortmax", "foryou", "infinite", language],
     queryFn: ({ pageParam = 1 }) =>
-      fetchJson<ShortMaxForYouResponse>(`/api/shortmax/foryou?page=${pageParam}`),
+      fetchJson<ShortMaxForYouResponse>(`/api/shortmax/foryou?page=${pageParam}&lang=${language}`),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.isEnd || allPages.length >= 100) return undefined;
@@ -106,28 +113,34 @@ export function useInfiniteShortMaxDramas() {
 }
 
 export function useShortMaxSearch(query: string) {
+  const { language } = useLanguage();
+
   return useQuery<ShortMaxSearchResponse>({
-    queryKey: ["shortmax", "search", query],
-    queryFn: () => fetchJson<ShortMaxSearchResponse>(`/api/shortmax/search?query=${encodeURIComponent(query)}`),
+    queryKey: ["shortmax", "search", query, language],
+    queryFn: () => fetchJson<ShortMaxSearchResponse>(`/api/shortmax/search?query=${encodeURIComponent(query)}&lang=${language}`),
     enabled: query.length > 0,
     staleTime: 2 * 60 * 1000,
   });
 }
 
 export function useShortMaxDetail(shortPlayId: string) {
+  const { language } = useLanguage();
+
   return useQuery<ShortMaxDetailResponse>({
-    queryKey: ["shortmax", "detail", shortPlayId],
-    queryFn: () => fetchJson<ShortMaxDetailResponse>(`/api/shortmax/detail?shortPlayId=${shortPlayId}`),
+    queryKey: ["shortmax", "detail", shortPlayId, language],
+    queryFn: () => fetchJson<ShortMaxDetailResponse>(`/api/shortmax/detail?shortPlayId=${shortPlayId}&lang=${language}`),
     enabled: !!shortPlayId,
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useShortMaxEpisode(shortPlayId: string, episodeNumber: number) {
+  const { language } = useLanguage();
+
   return useQuery<ShortMaxEpisodeResponse>({
-    queryKey: ["shortmax", "episode", shortPlayId, episodeNumber],
+    queryKey: ["shortmax", "episode", shortPlayId, episodeNumber, language],
     queryFn: () => fetchJson<ShortMaxEpisodeResponse>(
-      `/api/shortmax/episode?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}`
+      `/api/shortmax/episode?shortPlayId=${shortPlayId}&episodeNumber=${episodeNumber}&lang=${language}`
     ),
     enabled: !!shortPlayId && episodeNumber > 0,
     staleTime: 5 * 60 * 1000,

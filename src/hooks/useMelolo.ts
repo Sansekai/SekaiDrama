@@ -2,6 +2,7 @@
 
 import { useQuery, useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/fetcher";
+import { useLanguage } from "@/hooks/useLanguage";
 
 // Interfaces based on Melolo JSON response
 export interface MeloloBook {
@@ -138,33 +139,41 @@ export interface MeloloStreamResponse {
 }
 
 export function useMeloloLatest() {
+  const { language } = useLanguage();
+
   return useQuery<MeloloResponse>({
-    queryKey: ["melolo", "latest"],
-    queryFn: () => fetchJson<MeloloResponse>("/api/melolo/latest"),
+    queryKey: ["melolo", "latest", language],
+    queryFn: () => fetchJson<MeloloResponse>(`/api/melolo/latest?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useMeloloTrending() {
+  const { language } = useLanguage();
+
   return useQuery<MeloloResponse>({
-    queryKey: ["melolo", "trending"],
-    queryFn: () => fetchJson<MeloloResponse>("/api/melolo/trending"),
+    queryKey: ["melolo", "trending", language],
+    queryFn: () => fetchJson<MeloloResponse>(`/api/melolo/trending?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useMeloloSearch(query: string) {
+  const { language } = useLanguage();
+
   return useQuery<MeloloSearchResponse>({
-    queryKey: ["melolo", "search", query],
-    queryFn: () => fetchJson<MeloloSearchResponse>(`/api/melolo/search?query=${encodeURIComponent(query)}`),
+    queryKey: ["melolo", "search", query, language],
+    queryFn: () => fetchJson<MeloloSearchResponse>(`/api/melolo/search?query=${encodeURIComponent(query)}&lang=${language}`),
     enabled: !!query,
   });
 }
 
 export function useMeloloDetail(bookId: string) {
+  const { language } = useLanguage();
+
   return useQuery<MeloloDetailResponse>({
-    queryKey: ["melolo", "detail", bookId],
-    queryFn: () => fetchJson<MeloloDetailResponse>(`/api/melolo/detail?bookId=${bookId}`),
+    queryKey: ["melolo", "detail", bookId, language],
+    queryFn: () => fetchJson<MeloloDetailResponse>(`/api/melolo/detail?bookId=${bookId}&lang=${language}`),
     enabled: !!bookId,
     staleTime: 5 * 60 * 1000,
   });
@@ -181,9 +190,11 @@ export function useMeloloStream(videoId: string) {
 
 // Infinite Scroll Hook for Melolo
 export function useInfiniteMeloloDramas() {
+  const { language } = useLanguage();
+
   return useInfiniteQuery<MeloloResponse>({
-    queryKey: ["melolo", "foryou", "infinite"],
-    queryFn: ({ pageParam = 0 }) => fetchJson<MeloloResponse>(`/api/melolo/foryou?offset=${pageParam}`),
+    queryKey: ["melolo", "foryou", "infinite", language],
+    queryFn: ({ pageParam = 0 }) => fetchJson<MeloloResponse>(`/api/melolo/foryou?offset=${pageParam}&lang=${language}`),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {
       if (lastPage.has_more && lastPage.next_offset !== undefined && lastPage.next_offset <= 100) {

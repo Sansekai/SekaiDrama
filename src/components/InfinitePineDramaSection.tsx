@@ -6,6 +6,8 @@ import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { useInfinitePineDramaForYou, formatViews } from "@/hooks/usePineDrama";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Loader2 } from "lucide-react";
 import type { PineDramaCollection } from "@/types/pinedrama";
 
@@ -13,7 +15,10 @@ interface InfinitePineDramaSectionProps {
   title?: string;
 }
 
-export function InfinitePineDramaSection({ title = "Lainnya" }: InfinitePineDramaSectionProps) {
+export function InfinitePineDramaSection({ title }: InfinitePineDramaSectionProps) {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
+  const resolvedTitle = title ?? t.home.more;
   const {
     data,
     fetchNextPage,
@@ -62,11 +67,11 @@ export function InfinitePineDramaSection({ title = "Lainnya" }: InfinitePineDram
     return (
       <ProtectedSection>
         <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-          {title}
+          {resolvedTitle}
         </ProtectedHeading>
         <UnifiedErrorDisplay 
-          title={`Gagal Memuat ${title}`}
-          message={error?.message || "Terjadi kesalahan"}
+          title={t.home.loadSectionFailed(resolvedTitle)}
+          message={error?.message || t.error.defaultMessage}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -93,7 +98,7 @@ export function InfinitePineDramaSection({ title = "Lainnya" }: InfinitePineDram
   return (
     <ProtectedSection>
       <ProtectedHeading level={2} className="font-display font-bold text-xl md:text-2xl text-foreground mb-4">
-        {title}
+        {resolvedTitle}
       </ProtectedHeading>
 
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
@@ -125,13 +130,13 @@ export function InfinitePineDramaSection({ title = "Lainnya" }: InfinitePineDram
         {isFetchingNextPage ? (
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="w-8 h-8 md:w-10 md:h-10 animate-spin text-primary" />
-            <p className="text-sm md:text-base text-muted-foreground font-medium animate-pulse">Memuat lebih banyak...</p>
+            <p className="text-sm md:text-base text-muted-foreground font-medium animate-pulse">{t.home.loadingMore}</p>
           </div>
         ) : hasNextPage ? (
           <div className="h-4" /> // Invisible trigger
         ) : (
           <div className="mt-8 pt-8 text-center border-t border-white/5 pb-8">
-            <p className="text-sm md:text-base text-muted-foreground font-medium">Semua data telah dimuat</p>
+            <p className="text-sm md:text-base text-muted-foreground font-medium">{t.home.allLoaded}</p>
           </div>
         )}
       </div>

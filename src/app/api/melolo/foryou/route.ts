@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { NextRequest } from "next/server";
 import { extractMeloloBooks } from "../utils";
 
@@ -11,9 +11,10 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const offsetStr = searchParams.get("offset") || "0";
     const currentOffset = parseInt(offsetStr, 10) || 0;
+    const lang = getRequestLanguage(request);
     
     // Melolo uses offset-based pagination
-    const response = await fetch(`${UPSTREAM_API}/foryou?offset=${currentOffset}`, {
+    const response = await fetch(`${UPSTREAM_API}/foryou?offset=${currentOffset}&lang=${lang}`, {
       cache: 'no-store',
     });
 

@@ -6,6 +6,8 @@ import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { useInfiniteMeloloDramas } from "@/hooks/useMelolo";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import { Loader2 } from "lucide-react";
 
 interface InfiniteMeloloSectionProps {
@@ -13,6 +15,8 @@ interface InfiniteMeloloSectionProps {
 }
 
 export function InfiniteMeloloSection({ title }: InfiniteMeloloSectionProps) {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
   const {
     data,
     fetchNextPage,
@@ -54,8 +58,8 @@ export function InfiniteMeloloSection({ title }: InfiniteMeloloSectionProps) {
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={() => refetch()}
         />
       </ProtectedSection>
@@ -102,7 +106,7 @@ export function InfiniteMeloloSection({ title }: InfiniteMeloloSectionProps) {
         ) : hasNextPage ? (
           <div className="h-4" /> // Invisible trigger
         ) : (
-          <p className="text-muted-foreground text-sm">Sudah mencapai akhir daftar</p>
+          <p className="text-muted-foreground text-sm">{t.home.endOfList}</p>
         )}
       </div>
     </ProtectedSection>

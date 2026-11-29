@@ -1,10 +1,12 @@
-import { encryptedResponse } from "@/lib/api-utils";
+import { NextRequest } from "next/server";
+import { encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 
 const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const res = await fetch(`${UPSTREAM_API}/goodshort/latest`, {
+    const lang = getRequestLanguage(req);
+    const res = await fetch(`${UPSTREAM_API}/goodshort/latest?lang=${lang}`, {
       headers: {
         "User-Agent": "okhttp/4.12.0",
       },

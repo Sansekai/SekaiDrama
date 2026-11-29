@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { optimizeCover } from "@/lib/image-utils";
 import { NextRequest } from "next/server";
 
@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const playletId = searchParams.get("playletId");
     const episodeNumber = searchParams.get("episodeNumber");
+    const lang = getRequestLanguage(request);
 
     if (!playletId || !episodeNumber) {
       return encryptedResponse(
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     }
 
     const response = await fetch(
-      `${UPSTREAM_API}/get-episodes?playlet_id=${playletId}&episodeNumber=${episodeNumber}`,
+      `${UPSTREAM_API}/get-episodes?playlet_id=${playletId}&episodeNumber=${episodeNumber}&lang=${lang}`,
       { cache: "no-store" }
     );
 

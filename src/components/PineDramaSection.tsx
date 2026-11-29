@@ -5,6 +5,8 @@ import { UnifiedMediaCardSkeleton } from "./UnifiedMediaCardSkeleton";
 import { UnifiedErrorDisplay } from "./UnifiedErrorDisplay";
 import { ProtectedSection, ProtectedHeading } from "./ProtectedElements";
 import { formatViews } from "@/hooks/usePineDrama";
+import { useLanguage } from "@/hooks/useLanguage";
+import { getTranslations } from "@/lib/i18n";
 import type { PineDramaCollection } from "@/types/pinedrama";
 
 interface PineDramaSectionProps {
@@ -16,6 +18,9 @@ interface PineDramaSectionProps {
 }
 
 export function PineDramaSection({ title, dramas, isLoading, error, onRetry }: PineDramaSectionProps) {
+  const { displayLanguage } = useLanguage();
+  const t = getTranslations(displayLanguage);
+
   if (error) {
     return (
       <ProtectedSection>
@@ -23,8 +28,8 @@ export function PineDramaSection({ title, dramas, isLoading, error, onRetry }: P
           {title}
         </ProtectedHeading>
         <UnifiedErrorDisplay 
-          title={`Gagal Memuat ${title}`}
-          message="Tidak dapat mengambil data drama."
+          title={t.home.loadSectionFailed(title)}
+          message={t.home.fetchDramaFailed}
           onRetry={onRetry}
         />
       </ProtectedSection>

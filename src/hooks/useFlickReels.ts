@@ -2,6 +2,7 @@
 
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/fetcher";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export interface FlickReelsDrama {
   playletId: number;
@@ -69,18 +70,22 @@ interface FlickReelsEpisodeResponse {
 }
 
 export function useFlickReelsLatest() {
+  const { language } = useLanguage();
+
   return useQuery<FlickReelsResponse>({
-    queryKey: ["flickreels", "latest"],
-    queryFn: () => fetchJson<FlickReelsResponse>("/api/flickreels/latest"),
+    queryKey: ["flickreels", "latest", language],
+    queryFn: () => fetchJson<FlickReelsResponse>(`/api/flickreels/latest?lang=${language}`),
     staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useInfiniteFlickReelsDramas() {
+  const { language } = useLanguage();
+
   return useInfiniteQuery<FlickReelsForYouResponse>({
-    queryKey: ["flickreels", "foryou", "infinite"],
+    queryKey: ["flickreels", "foryou", "infinite", language],
     queryFn: ({ pageParam = 1 }) =>
-      fetchJson<FlickReelsForYouResponse>(`/api/flickreels/foryou?page=${pageParam}`),
+      fetchJson<FlickReelsForYouResponse>(`/api/flickreels/foryou?page=${pageParam}&lang=${language}`),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.isEnd || allPages.length >= 50) return undefined;
@@ -91,9 +96,11 @@ export function useInfiniteFlickReelsDramas() {
 }
 
 export function useFlickReelsSearch(query: string) {
+  const { language } = useLanguage();
+
   return useQuery<FlickReelsSearchResponse>({
-    queryKey: ["flickreels", "search", query],
-    queryFn: () => fetchJson<FlickReelsSearchResponse>(`/api/flickreels/search?query=${encodeURIComponent(query)}`),
+    queryKey: ["flickreels", "search", query, language],
+    queryFn: () => fetchJson<FlickReelsSearchResponse>(`/api/flickreels/search?query=${encodeURIComponent(query)}&lang=${language}`),
     enabled: query.length > 0,
     staleTime: 2 * 60 * 1000,
   });
@@ -109,10 +116,12 @@ export function useFlickReelsDetail(playletId: string) {
 }
 
 export function useFlickReelsEpisode(playletId: string, episodeNumber: number) {
+  const { language } = useLanguage();
+
   return useQuery<FlickReelsEpisodeResponse>({
-    queryKey: ["flickreels", "episode", playletId, episodeNumber],
+    queryKey: ["flickreels", "episode", playletId, episodeNumber, language],
     queryFn: () => fetchJson<FlickReelsEpisodeResponse>(
-      `/api/flickreels/episode?playletId=${playletId}&episodeNumber=${episodeNumber}`
+      `/api/flickreels/episode?playletId=${playletId}&episodeNumber=${episodeNumber}&lang=${language}`
     ),
     enabled: !!playletId && episodeNumber > 0,
     staleTime: 5 * 60 * 1000,

@@ -1,4 +1,4 @@
-import { safeJson, encryptedResponse } from "@/lib/api-utils";
+import { safeJson, encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
 import { optimizeCover } from "@/lib/image-utils";
 import { NextRequest } from "next/server";
 
@@ -8,8 +8,9 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const page = searchParams.get("page") || "1";
+    const lang = getRequestLanguage(request);
 
-    const response = await fetch(`${UPSTREAM_API}/foryou?page=${page}`, {
+    const response = await fetch(`${UPSTREAM_API}/foryou?page=${page}&lang=${lang}`, {
       cache: "no-store",
     });
 
